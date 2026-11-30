@@ -1,6 +1,6 @@
 # Gold Gym Statistics
 
-*As of 2026-11-30 01:15 PST · 2026-11-30 09:15 UTC*
+*As of 2026-11-30 05:54 PST · 2026-11-30 13:54 UTC*
 
 ## Overview
 
@@ -99,11 +99,11 @@
 
 | Elevation range | Gyms | Share |
 |:--|--:|--:|
-| ~20 m | 1,398 | 56.4% |
-| 20 to 50 m | 521 | 21.0% |
-| 50 to 100 m | 255 | 10.3% |
-| 100 to 200 m | 236 | 9.5% |
-| 200 to 500 m | 53 | 2.1% |
+| Below 20 m | 1,398 | 56.4% |
+| 20 to below 50 m | 521 | 21.0% |
+| 50 to below 100 m | 255 | 10.3% |
+| 100 to below 200 m | 236 | 9.5% |
+| 200 to below 500 m | 53 | 2.1% |
 | 500 m and above | 14 | 0.6% |
 
 ## KML Map
