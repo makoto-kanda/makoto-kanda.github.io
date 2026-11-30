@@ -1,6 +1,6 @@
 # Gold Gym Statistics
 
-*As of 2026-11-29 17:13 PST · 2026-11-30 01:13 UTC*
+*As of 2026-11-30 00:07 PST · 2026-11-30 08:07 UTC*
 
 ## Overview
 
@@ -99,26 +99,12 @@
 
 | Elevation range | Gyms | Share |
 |:--|--:|--:|
-| 0.0–4.0 m | 497 | 20.1% |
-| 4.1–10.4 m | 494 | 19.9% |
-| 10.4–22.9 m | 496 | 20.0% |
-| 23.0–58.3 m | 495 | 20.0% |
-| 58.4–694.4 m | 495 | 20.0% |
-
-### Top 10 Highest Gold Gyms
-
-| # | Gym | Elevation | Location | Coordinates |
-|--:|:--|--:|:--|:--|
-| 1 | [El Corte De Madera Trail Head CM01](https://www.google.com/maps/search/?api=1&query=37.412215,-122.306999) | 694.4 m | Redwood City, California, United States | 37.412215, -122.306999 |
-| 2 | [Alambique Trail Marker, Skyline Trailhead](https://www.google.com/maps/search/?api=1&query=37.398899,-122.292485) | 667.5 m | Woodside, California, United States | 37.398899, -122.292485 |
-| 3 | [Methuselah](https://www.google.com/maps/search/?api=1&query=37.406161,-122.303344) | 665.9 m | Redwood City, California, United States | 37.406161, -122.303344 |
-| 4 | [El Corte De Madera Trailhead - CM03](https://www.google.com/maps/search/?api=1&query=37.400874,-122.297852) | 661.0 m | Woodside, California, United States | 37.400874, -122.297852 |
-| 5 | [The Mountain House](https://www.google.com/maps/search/?api=1&query=37.438256,-122.322596) | 625.5 m | Woodside, California, United States | 37.438256, -122.322596 |
-| 6 | [Proctor Mellquist Memorial Picnic Table](https://www.google.com/maps/search/?api=1&query=37.429581,-122.313351) | 613.0 m | Woodside, California, United States | 37.429581, -122.313351 |
-| 7 | [Bay Area Ridge Trail - Huddart County Park](https://www.google.com/maps/search/?api=1&query=37.430333,-122.313040) | 608.8 m | Woodside, California, United States | 37.430333, -122.313040 |
-| 8 | [Skyline Trail](https://www.google.com/maps/search/?api=1&query=37.433842,-122.316158) | 603.6 m | Woodside, California, United States | 37.433842, -122.316158 |
-| 9 | [Henrik Ibsen Park](https://www.google.com/maps/search/?api=1&query=37.439049,-122.325223) | 603.1 m | Woodside, California, United States | 37.439049, -122.325223 |
-| 10 | [Phleger Estate Lonely Trailhead](https://www.google.com/maps/search/?api=1&query=37.436982,-122.319581) | 598.5 m | Woodside, California, United States | 37.436982, -122.319581 |
+| 0.0–24.2 m | 1,521 | 61.4% |
+| 24.4–66.4 m | 520 | 21.0% |
+| 66.8–129.8 m | 207 | 8.4% |
+| 131.0–214.2 m | 182 | 7.3% |
+| 216.4–410.8 m | 33 | 1.3% |
+| 520.2–694.4 m | 14 | 0.6% |
 
 ## KML Map
 

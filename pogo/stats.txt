@@ -1,6 +1,6 @@
 ﻿GOLD GYM STATISTICS
-As of 2026-11-29 17:13 PST
-UTC: 2026-11-30 01:13 UTC
+As of 2026-11-30 00:07 PST
+UTC: 2026-11-30 08:07 UTC
 
 OVERVIEW
 Total Gold Gyms: 2,477
@@ -78,33 +78,12 @@ Maximum: 694.4 m
 Mean: 40.8 m
 Median: 15.3 m
 Distribution bands:
-0.0–4.0 m: 497 Gym(s) (20.1%)
-4.1–10.4 m: 494 Gym(s) (19.9%)
-10.4–22.9 m: 496 Gym(s) (20.0%)
-23.0–58.3 m: 495 Gym(s) (20.0%)
-58.4–694.4 m: 495 Gym(s) (20.0%)
-
-TOP 10 HIGHEST GYMS
- 1. El Corte De Madera Trail Head CM01 — 694.4 m — Redwood City, California, United States — 37.412215, -122.306999
-    Google Maps: https://www.google.com/maps/search/?api=1&query=37.412215,-122.306999
- 2. Alambique Trail Marker, Skyline Trailhead — 667.5 m — Woodside, California, United States — 37.398899, -122.292485
-    Google Maps: https://www.google.com/maps/search/?api=1&query=37.398899,-122.292485
- 3. Methuselah — 665.9 m — Redwood City, California, United States — 37.406161, -122.303344
-    Google Maps: https://www.google.com/maps/search/?api=1&query=37.406161,-122.303344
- 4. El Corte De Madera Trailhead - CM03 — 661.0 m — Woodside, California, United States — 37.400874, -122.297852
-    Google Maps: https://www.google.com/maps/search/?api=1&query=37.400874,-122.297852
- 5. The Mountain House — 625.5 m — Woodside, California, United States — 37.438256, -122.322596
-    Google Maps: https://www.google.com/maps/search/?api=1&query=37.438256,-122.322596
- 6. Proctor Mellquist Memorial Picnic Table — 613.0 m — Woodside, California, United States — 37.429581, -122.313351
-    Google Maps: https://www.google.com/maps/search/?api=1&query=37.429581,-122.313351
- 7. Bay Area Ridge Trail - Huddart County Park — 608.8 m — Woodside, California, United States — 37.430333, -122.313040
-    Google Maps: https://www.google.com/maps/search/?api=1&query=37.430333,-122.313040
- 8. Skyline Trail — 603.6 m — Woodside, California, United States — 37.433842, -122.316158
-    Google Maps: https://www.google.com/maps/search/?api=1&query=37.433842,-122.316158
- 9. Henrik Ibsen Park — 603.1 m — Woodside, California, United States — 37.439049, -122.325223
-    Google Maps: https://www.google.com/maps/search/?api=1&query=37.439049,-122.325223
-10. Phleger Estate Lonely Trailhead — 598.5 m — Woodside, California, United States — 37.436982, -122.319581
-    Google Maps: https://www.google.com/maps/search/?api=1&query=37.436982,-122.319581
+0.0–24.2 m: 1,521 Gym(s) (61.4%)
+24.4–66.4 m: 520 Gym(s) (21.0%)
+66.8–129.8 m: 207 Gym(s) (8.4%)
+131.0–214.2 m: 182 Gym(s) (7.3%)
+216.4–410.8 m: 33 Gym(s) (1.3%)
+520.2–694.4 m: 14 Gym(s) (0.6%)
 
 KML EXPORT
 Individual Gym pins: 2,477

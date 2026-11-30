@@ -1,291 +1,73 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A personal geographic overview of Gold Gyms collected in Pokémon GO.">
-    <title>Pokémon GO Gym Explorer | Makoto Kanda</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css">
-
-    <style>
-        .project-header {
-            margin-bottom: 35px;
-        }
-
-        .eyebrow {
-            color: var(--accent);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.78rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 12px;
-        }
-
-        .project-title {
-            font-size: clamp(2.5rem, 7vw, 4rem);
-            line-height: 1.05;
-            letter-spacing: -2px;
-            font-weight: 900;
-            color: #fff;
-            margin: 0;
-        }
-
-        .project-subtitle {
-            color: var(--accent);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1rem;
-            margin-top: 14px;
-        }
-
-        .intro {
-            max-width: 720px;
-            color: var(--secondary);
-            font-size: 1rem;
-            margin: 24px 0 30px;
-        }
-
-        .project-nav {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 42px;
-            padding-bottom: 22px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .project-nav a {
-            color: var(--secondary);
-            text-decoration: none;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-        }
-
-        .project-nav a:hover {
-            color: var(--accent);
-        }
-
-        .stats-strip {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px;
-            margin-bottom: 48px;
-        }
-
-        .stat {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 22px;
-        }
-
-        .stat-value {
-            color: #fff;
-            font-size: clamp(2rem, 5vw, 2.8rem);
-            font-weight: 900;
-            line-height: 1.1;
-            letter-spacing: -1px;
-        }
-
-        .stat-label {
-            color: var(--secondary);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75rem;
-            margin-top: 8px;
-        }
-
-        .section-label {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 4px;
-            color: var(--accent);
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 8px;
-            margin-bottom: 22px;
-        }
-
-        .resource-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 22px;
-        }
-
-        .resource-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 26px;
-            display: flex;
-            flex-direction: column;
-            min-height: 260px;
-            transition: transform 0.2s ease, border-color 0.2s ease;
-        }
-
-        .resource-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--accent);
-        }
-
-        .resource-type {
-            color: var(--accent);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-bottom: 18px;
-        }
-
-        .resource-card h3 {
-            color: #fff;
-            font-size: 1.3rem;
-            margin: 0 0 12px;
-        }
-
-        .resource-card p {
-            color: var(--secondary);
-            font-size: 0.9rem;
-            line-height: 1.7;
-            margin: 0 0 24px;
-            flex-grow: 1;
-        }
-
-        .resource-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--accent);
-            text-decoration: none;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-
-        .resource-link:hover {
-            text-decoration: underline;
-        }
-
-        .updated {
-            color: var(--secondary);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
-            margin-top: 30px;
-        }
-
-        .back-link {
-            color: var(--secondary);
-            text-decoration: none;
-            font-size: 0.82rem;
-        }
-
-        .back-link:hover {
-            color: var(--accent);
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 38px 18px;
-            }
-
-            .project-title {
-                letter-spacing: -1.5px;
-            }
-
-            .stat {
-                padding: 17px;
-            }
-
-            .resource-card {
-                min-height: 230px;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A personal geographic overview of Gold Gyms collected in Pokémon GO.">
+<title>Pokémon GO Gym Explorer | Makoto Kanda</title>
+<style>
+:root { color-scheme:dark; --bg:#101820; --panel:#17232e; --ink:#edf3f8; --muted:#aab8c5; --line:#2b3b49; --accent:#e7b64b; }
+* { box-sizing:border-box }
+body { margin:0; background:radial-gradient(ellipse at top left,#1c3040 0,#101820 55%); color:var(--ink); font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
+.wrap { max-width:960px; margin:0 auto; padding:64px 24px 40px }
+a { color:var(--accent); text-decoration:none }
+a:hover { text-decoration:underline }
+.eyebrow { color:var(--accent); font:500 12px/1.5 "JetBrains Mono",monospace; letter-spacing:2px; text-transform:uppercase }
+h1 { margin:12px 0 0; font-size:clamp(42px,8vw,68px); line-height:1.02; letter-spacing:-2.5px }
+.subtitle { margin:15px 0 0; color:var(--accent); font:14px "JetBrains Mono",monospace }
+.intro { max-width:700px; margin:26px 0 38px; color:var(--muted); font-size:17px }
+.metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:42px }
+.metric,.resource { border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb,var(--panel) 92%,transparent); }
+.metric { padding:20px 22px }
+.value { font-size:clamp(30px,5vw,42px); font-weight:750; letter-spacing:-1.5px }
+.label { color:var(--muted); font:11px "JetBrains Mono",monospace; letter-spacing:1px; margin-top:4px }
+h2 { color:var(--muted); font:500 12px "JetBrains Mono",monospace; letter-spacing:2px; text-transform:uppercase; margin:0 0 16px }
+.resources { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.resource { padding:25px; min-height:245px; display:flex; flex-direction:column; transition:border-color .2s,transform .2s }
+.resource:hover { border-color:var(--accent); transform:translateY(-3px) }
+.kind { color:var(--accent); font:11px "JetBrains Mono",monospace; letter-spacing:1px; text-transform:uppercase }
+.resource h3 { margin:18px 0 10px; font-size:21px }
+.resource p { color:var(--muted); font-size:14px; margin:0 0 24px; flex:1 }
+.action { font:500 13px "JetBrains Mono",monospace }
+.updated { margin-top:28px; color:var(--muted); font:11px "JetBrains Mono",monospace }
+footer { border-top:1px solid var(--line); margin-top:45px; padding-top:20px; color:var(--muted); font-size:12px }
+@media(max-width:620px) { .wrap { padding:42px 18px 30px } .resources { grid-template-columns:1fr } .resource { min-height:210px } }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
-
 <body>
-    <div class="container">
-
-        <header class="project-header">
-            <div class="eyebrow">Pokémon GO · Personal Project</div>
-            <h1 class="project-title">Gym Explorer</h1>
-            <div class="project-subtitle">
-                A Personal Gold Gym Collection
-            </div>
-        </header>
-
-        <p class="intro">
-            A personal record of Gold Gyms earned in Pokémon GO,
-            explored through geographic data and visual analysis.
-            This project brings together the places I've visited
-            and the geographic patterns behind my collection.
-        </p>
-
-        <nav class="project-nav">
-            <a href="../">← Portfolio Home</a>
-        </nav>
-
-        <section>
-            <h2 class="section-label">Collection Overview</h2>
-
-            <div class="stats-strip">
-                <div class="stat">
-                    <div class="stat-value">2,477</div>
-                    <div class="stat-label">GOLD GYMS</div>
-                </div>
-
-                <div class="stat">
-                    <div class="stat-value">1,556</div>
-                    <div class="stat-label">POPULATED S2 LEVEL 14 CELLS</div>
-                </div>
-            </div>
-        </section>
-
-        <section>
-            <h2 class="section-label">Explore the Data</h2>
-
-            <div class="resource-grid">
-
-                <article class="resource-card">
-                    <div class="resource-type">01 / Interactive Report</div>
-                    <h3>Gold Gym Statistics</h3>
-                    <p>
-                        Explore the geographic distribution of my Gold Gyms,
-                        including location rankings, geographic extremes,
-                        elevation analysis, and the farthest pair.
-                    </p>
-                    <a class="resource-link" href="stats.html">
-                        View Statistics <span>→</span>
-                    </a>
-                </article>
-
-                <article class="resource-card">
-                    <div class="resource-type">02 / Geographic Data</div>
-                    <h3>S2 Level 14 Heatmap</h3>
-                    <p>
-                        Download the KML file containing individual Gym
-                        locations and an S2 Level 14 heatmap.
-                        Open it with Google Earth or another compatible
-                        mapping application.
-                    </p>
-                    <a class="resource-link"
-                       href="gold_gyms_s2_l14.kml"
-                       download>
-                        Download KML <span>↓</span>
-                    </a>
-                </article>
-
-            </div>
-
-            <p class="updated">
-                DATA LAST GENERATED: NOVEMBER 29, 2026
-            </p>
-        </section>
-
-        <footer>
-            © Makoto Kanda · Pokémon GO Personal Project
-        </footer>
-
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Pokémon GO · Personal Project</div>
+    <h1>Gym Explorer</h1>
+    <div class="subtitle">A Personal Gold Gym Collection</div>
+  </header>
+  <p class="intro">A personal record of Gold Gyms earned in Pokémon GO, explored through geographic data and visual analysis. This project brings together the places I've visited and the geographic patterns behind my collection.</p>
+  <section class="metrics" aria-label="Collection overview">
+    <div class="metric"><div class="value">2,477</div><div class="label">GOLD GYMS</div></div>
+    <div class="metric"><div class="value">1,556</div><div class="label">POPULATED S2 LEVEL 14 CELLS</div></div>
+  </section>
+  <section>
+    <h2>Explore the Data</h2>
+    <div class="resources">
+      <article class="resource">
+        <div class="kind">01 / Interactive Report</div>
+        <h3>Gold Gym Statistics</h3>
+        <p>Explore the geographic distribution of my Gold Gyms, including location rankings, geographic extremes, elevation analysis, and the farthest pair.</p>
+        <a class="action" href="stats.html">View Statistics →</a>
+      </article>
+      <article class="resource">
+        <div class="kind">02 / Geographic Data</div>
+        <h3>S2 Level 14 Heatmap</h3>
+        <p>Download the KML file containing individual Gym locations and an S2 Level 14 heatmap. Open it with Google Earth or another compatible mapping application.</p>
+        <a class="action" href="gold_gyms_s2_l14.kml" download>Download KML ↓</a>
+      </article>
     </div>
+  </section>
+  <div class="updated">DATA LAST GENERATED: 2026-11-30 00:07 PST</div>
+  <footer>© Makoto Kanda · Pokémon GO Personal Project</footer>
+</div>
 </body>
 </html>
