@@ -1,15 +1,15 @@
 # Gold Gym Statistics
 
-*As of 2026-11-30 13:10 PST · 2026-11-30 21:10 UTC*
+*As of 2026-12-01 09:56 PST · 2026-12-01 17:56 UTC*
 
 ## Overview
 
 | Metric | Count |
 |:--|--:|
-| Total Gold Gyms | **2,477** |
-| With valid coordinates | 2,477 |
+| Total Gold Gyms | **2,478** |
+| With valid coordinates | 2,478 |
 | Without coordinates | 0 |
-| With elevation | 2,477 |
+| With elevation | 2,478 |
 | Without elevation | 0 |
 
 ## Gold Gyms by Location
@@ -21,7 +21,7 @@
 | Sunnyvale, California, United States | 217 |
 | Mountain View, California, United States | 202 |
 | San Mateo, California, United States | 169 |
-| Santa Clara, California, United States | 143 |
+| Santa Clara, California, United States | 144 |
 | Menlo Park, California, United States | 138 |
 | Belmont, California, United States | 93 |
 | San Carlos, California, United States | 93 |
@@ -73,9 +73,9 @@
 
 ## Centroid
 
-- **Arithmetic centroid:** 37.442119, -119.722382
+- **Arithmetic centroid:** 37.442086, -119.723286
 - **Closest Gym:** River Oaks Park East Entrance (San Jose, California, United States)
-- **Distance from centroid:** 194.938 km
+- **Distance from centroid:** 194.858 km
 
 ## Farthest Pair
 
@@ -99,7 +99,7 @@
 
 | Elevation range | Gyms | Share |
 |:--|--:|--:|
-| Below 20 m | 1,398 | 56.4% |
+| Below 20 m | 1,399 | 56.5% |
 | 20 to below 50 m | 521 | 21.0% |
 | 50 to below 100 m | 255 | 10.3% |
 | 100 to below 200 m | 236 | 9.5% |
@@ -110,6 +110,6 @@
 
 | Layer / Metric | Result |
 |:--|--:|
-| Individual Gym pins | 2,477 |
-| Populated S2 Level 14 cells | 1,556 |
-| Gyms represented in heatmap | 2,477 |
+| Individual Gym pins | 2,478 |
+| Populated S2 Level 14 cells | 1,557 |
+| Gyms represented in heatmap | 2,478 |
