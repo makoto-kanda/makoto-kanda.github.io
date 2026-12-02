@@ -155,21 +155,57 @@
       color: var(--text-muted);
     }
 
-    .board-frame {
-      display: grid;
-      grid-template-columns: var(--coord-size) minmax(0, 1fr);
-      grid-template-rows: var(--coord-size) minmax(0, 1fr);
+    .board-stage {
       width: 100%;
       aspect-ratio: 1 / 1;
-      gap: 2px;
+      display: flex;
+      flex-direction: column;
     }
 
-    .board-frame.coords-hidden {
-      --coord-size: 0px;
-      gap: 0;
+    .board-top-row {
+      display: flex;
+      align-items: center;
+      height: var(--coord-size);
+      flex: 0 0 var(--coord-size);
+      margin-bottom: 2px;
     }
 
-    .coord-corner, .coord-label {
+    .coord-corner {
+      width: var(--coord-size);
+      flex: 0 0 var(--coord-size);
+      height: 100%;
+      display: grid;
+      place-items: center;
+    }
+
+    .coord-cols {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(var(--grid-size), minmax(0, 1fr));
+      align-items: center;
+      justify-items: center;
+    }
+
+    .board-body-row {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .coord-rows {
+      width: var(--coord-size);
+      flex: 0 0 var(--coord-size);
+      margin-right: 2px;
+      display: grid;
+      grid-template-rows: repeat(var(--grid-size), minmax(0, 1fr));
+      align-items: center;
+      justify-items: center;
+    }
+
+    .coord-label {
       font-size: 0.72rem;
       font-weight: 700;
       color: var(--text-muted);
@@ -177,36 +213,19 @@
       user-select: none;
     }
 
-    .coord-corner { display: grid; place-items: center; }
-
-    .coord-cols {
-      display: grid;
-      grid-template-columns: repeat(var(--grid-size), minmax(0, 1fr));
-      align-items: center;
-      justify-items: center;
-    }
-
-    .coord-rows {
-      display: grid;
-      grid-template-rows: repeat(var(--grid-size), minmax(0, 1fr));
-      align-items: center;
-      justify-items: center;
-    }
-
-    .board-frame.coords-hidden .coord-corner,
-    .board-frame.coords-hidden .coord-cols,
-    .board-frame.coords-hidden .coord-rows {
+    .board-stage.coords-hidden .board-top-row,
+    .board-stage.coords-hidden .coord-rows {
       display: none;
     }
 
     .board {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
       display: grid;
       grid-template-columns: repeat(var(--grid-size), minmax(0, 1fr));
       grid-template-rows: repeat(var(--grid-size), minmax(0, 1fr));
-      width: 100%;
-      height: 100%;
-      min-width: 0;
-      min-height: 0;
       border: 2.5px solid var(--region-border);
       border-radius: 6px;
       overflow: hidden;
@@ -422,13 +441,13 @@
     <header>
       <div>
         <h1>Meowdoku Trainer</h1>
-        <div class="subtitle">タップ／指なぞりで×、ダブルタップで猫。初級は基本3ルールのみで完走できるよう検証して出題します。</div>
+        <div class="subtitle">タップ／指なぞりで×、ダブルタップで猫。初級は1色スタートから基本3ルール連鎖で解ける盤面を作ります。</div>
       </div>
       <div class="controls-bar">
         <label>
           難易度:
           <select id="presetSelect">
-            <option value="beginner" selected>初級（基本3ルールのみで完走）</option>
+            <option value="beginner" selected>初級（1色スタート連鎖・基本3ルール）</option>
             <option value="intermediate">中級（交差・複数候補の共通8近傍）</option>
             <option value="advanced">上級（N行/列×N色閉じ込め・数不足）</option>
           </select>
@@ -453,11 +472,15 @@
           <span id="historyPosLabel" class="history-info">履歴: 0 / 0</span>
         </div>
 
-        <div id="boardFrame" class="board-frame">
-          <div id="coordCorner" class="coord-corner"></div>
-          <div id="coordCols" class="coord-cols"></div>
-          <div id="coordRows" class="coord-rows"></div>
-          <div id="board" class="board" role="grid" aria-label="パズル盤面"></div>
+        <div id="boardStage" class="board-stage">
+          <div class="board-top-row">
+            <div class="coord-corner"></div>
+            <div id="coordCols" class="coord-cols"></div>
+          </div>
+          <div class="board-body-row">
+            <div id="coordRows" class="coord-rows"></div>
+            <div id="board" class="board" role="grid" aria-label="パズル盤面"></div>
+          </div>
         </div>
 
         <div class="sub-actions">
@@ -667,7 +690,143 @@
       return sol;
     }
 
-    function buildAreasForDifficulty(n, solution, preset, options = {}) {
+    // 初級用：1色スタートから基本3ルール連鎖が生まれるように色領域を組み立てる
+    function buildSingleStartChainAreas(n, solution) {
+      const areas = Array.from({ length: n }, () => Array(n).fill(-1));
+      const catCoords = [];
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (solution[r][c]) {
+            catCoords.push([r, c]);
+          }
+        }
+      }
+
+      // 解く順番をシャッフル
+      const solveOrder = Array.from({ length: n }, (_, i) => i);
+      for (let i = solveOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [solveOrder[i], solveOrder[j]] = [solveOrder[j], solveOrder[i]];
+      }
+
+      // 各猫に対応するエリアIDを割り振る
+      for (let idx = 0; idx < catCoords.length; idx++) {
+        const [r, c] = catCoords[idx];
+        areas[r][c] = idx;
+      }
+
+      const cand = Array.from({ length: n }, () => Array(n).fill(true));
+      const placedCats = Array.from({ length: n }, () => Array(n).fill(false));
+
+      function markCatEliminations(cr, cc, aId) {
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (r === cr && c === cc) continue;
+            if (r === cr || c === cc || areas[r][c] === aId || (Math.abs(r - cr) <= 1 && Math.abs(c - cc) <= 1)) {
+              cand[r][c] = false;
+            }
+          }
+        }
+      }
+
+      // ステップごとに「その時点で1マスだけ空く色エリア」を作りつつ、他のエリアの空きは複数になるよう誘導
+      for (let step = 0; step < solveOrder.length; step++) {
+        const targetId = solveOrder[step];
+        const [tr, tc] = catCoords[targetId];
+
+        // まだ割当のないマスの中で、現在の候補マス（cand[r][c] === true）かつ正解猫でないマスを
+        // 「他色エリア」として優先的に割り当て、targetIdエリアの空きを [tr, tc] の1マスに絞る
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        const otherIds = solveOrder.filter(id => id !== targetId && !placedCats[catCoords[id][0]][catCoords[id][1]]);
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (r === tr && c === tc) continue;
+            if (areas[r][c] !== -1) continue;
+            if (!cand[r][c]) continue;
+            // 他の正解猫マスは自分のエリアに固定
+            if (solution[r][c]) continue;
+
+            // 隣接する他エリアを探す
+            let assigned = false;
+            for (const oid of otherIds) {
+              for (const [dr, dc] of dirs) {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < n && nc >= 0 && nc < n && areas[nr][nc] === oid) {
+                  areas[r][c] = oid;
+                  assigned = true;
+                  break;
+                }
+              }
+              if (assigned) break;
+            }
+          }
+        }
+
+        placedCats[tr][tc] = true;
+        markCatEliminations(tr, tc, targetId);
+      }
+
+      // 残りの未割当マスを連結拡張で埋める
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+      let unassigned = 0;
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (areas[r][c] === -1) unassigned++;
+
+      while (unassigned > 0) {
+        let progressed = false;
+        const ids = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
+        for (const id of ids) {
+          const [sr, sc] = catCoords[id];
+          const frontier = [];
+          for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+              if (areas[r][c] === id) {
+                for (const [dr, dc] of dirs) {
+                  const nr = r + dr, nc = c + dc;
+                  if (nr >= 0 && nr < n && nc >= 0 && nc < n && areas[nr][nc] === -1) {
+                    const dist = Math.abs(nr - sr) + Math.abs(nc - sc);
+                    frontier.push({ r: nr, c: nc, score: Math.random() - dist * 0.25 });
+                  }
+                }
+              }
+            }
+          }
+          if (frontier.length > 0) {
+            frontier.sort((a, b) => b.score - a.score);
+            areas[frontier[0].r][frontier[0].c] = id;
+            unassigned--;
+            progressed = true;
+            if (unassigned === 0) break;
+          }
+        }
+        if (!progressed) {
+          for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+              if (areas[r][c] === -1) {
+                for (const [dr, dc] of dirs) {
+                  const nr = r + dr, nc = c + dc;
+                  if (nr >= 0 && nr < n && nc >= 0 && nc < n && areas[nr][nc] !== -1) {
+                    areas[r][c] = areas[nr][nc];
+                    unassigned--;
+                    progressed = true;
+                    break;
+                  }
+                }
+              }
+            }
+          }
+          if (!progressed) break;
+        }
+      }
+
+      return areas;
+    }
+
+    function buildAreasForDifficulty(n, solution, preset) {
+      if (preset === "beginner") {
+        return buildSingleStartChainAreas(n, solution);
+      }
+
       const areas = Array.from({ length: n }, () => Array(n).fill(-1));
       const seeds = [];
       let areaId = 0;
@@ -677,14 +836,6 @@
             areas[r][c] = areaId;
             seeds.push({ r, c, id: areaId++ });
           }
-        }
-      }
-
-      const smallSeedIds = new Set();
-      if (preset === "beginner") {
-        smallSeedIds.add(Math.floor(Math.random() * n));
-        if (options.extraSmallSeed) {
-          smallSeedIds.add((Math.floor(Math.random() * n) + 1) % n);
         }
       }
 
@@ -702,8 +853,6 @@
         let progressed = false;
 
         for (const seed of order) {
-          if (smallSeedIds.has(seed.id) && Math.random() < 0.92) continue;
-
           const frontier = [];
           for (let r = 0; r < n; r++) {
             for (let c = 0; c < n; c++) {
@@ -711,9 +860,7 @@
                 for (const [dr, dc] of dirs) {
                   const nr = r + dr, nc = c + dc;
                   if (nr >= 0 && nr < n && nc >= 0 && nc < n && areas[nr][nc] === -1) {
-                    const dist = Math.abs(nr - seed.r) + Math.abs(nc - seed.c);
                     let score = Math.random();
-                    if (preset === "beginner") score -= dist * 0.4;
                     if (preset === "advanced" && favoredRows.size > 0) {
                       score += favoredRows.has(nr) ? 0.35 : -0.15;
                     }
@@ -757,6 +904,16 @@
       return areas;
     }
 
+    function countSingleCandidateAreas(n, areas) {
+      let singleAreas = 0;
+      for (let a = 0; a < n; a++) {
+        let cnt = 0;
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (areas[r][c] === a) cnt++;
+        if (cnt === 1) singleAreas++;
+      }
+      return singleAreas;
+    }
+
     function getCommonNeighbors8(n, groupCells) {
       if (!groupCells || groupCells.length === 0) return [];
       const [r0, c0] = groupCells[0];
@@ -775,7 +932,6 @@
       );
     }
 
-    // 基本3ルールだけで解けるかを厳密判定するソルバー
     function solveWithBasicThreeRulesOnly(n, areas) {
       const cand = Array.from({ length: n }, () => Array(n).fill(true));
       const cats = Array.from({ length: n }, () => Array(n).fill(false));
@@ -788,7 +944,6 @@
         for (let i = 0; i < n; i++) {
           for (let j = 0; j < n; j++) {
             if (i === r && j === c) continue;
-            // ルール1（周囲8マス）＆ ルール2（同行・同列・同色の残りマス消去）
             if (i === r || j === c || areas[i][j] === aId || (Math.abs(i - r) <= 1 && Math.abs(j - c) <= 1)) {
               cand[i][j] = false;
             }
@@ -801,7 +956,6 @@
       while (progress) {
         progress = false;
 
-        // ルール3: 色エリアの残り1マス確定
         for (let a = 0; a < n; a++) {
           let hasCat = false;
           const rem = [];
@@ -813,44 +967,29 @@
               }
             }
           }
-          if (!hasCat && rem.length === 1) {
-            placeCat(rem[0][0], rem[0][1]);
-            progress = true;
-            break;
-          }
+          if (!hasCat && rem.length === 1) { placeCat(rem[0][0], rem[0][1]); progress = true; break; }
         }
         if (progress) continue;
 
-        // ルール3: 行の残り1マス確定
         for (let r = 0; r < n; r++) {
           if (!cats[r].some(Boolean)) {
             const rem = [];
             for (let c = 0; c < n; c++) if (cand[r][c] && !cats[r][c]) rem.push([r, c]);
-            if (rem.length === 1) {
-              placeCat(rem[0][0], rem[0][1]);
-              progress = true;
-              break;
-            }
+            if (rem.length === 1) { placeCat(rem[0][0], rem[0][1]); progress = true; break; }
           }
         }
         if (progress) continue;
 
-        // ルール3: 列の残り1マス確定
         for (let c = 0; c < n; c++) {
           if (!Array.from({ length: n }, (_, r) => cats[r][c]).some(Boolean)) {
             const rem = [];
             for (let r = 0; r < n; r++) if (cand[r][c] && !cats[r][c]) rem.push([r, c]);
-            if (rem.length === 1) {
-              placeCat(rem[0][0], rem[0][1]);
-              progress = true;
-              break;
-            }
+            if (rem.length === 1) { placeCat(rem[0][0], rem[0][1]); progress = true; break; }
           }
         }
       }
 
-      const catCount = cats.flat().filter(Boolean).length;
-      return catCount === n;
+      return cats.flat().filter(Boolean).length === n;
     }
 
     function solveWithLogic(n, areas, level) {
@@ -926,7 +1065,6 @@
         }
         if (progress) continue;
 
-        // 複数候補の共通周囲8マス消去
         for (let a = 0; a < n; a++) {
           let hasCat = false;
           const rem = [];
@@ -945,7 +1083,6 @@
         }
         if (progress) continue;
 
-        // ポインティング・クレーム
         for (let a = 0; a < n; a++) {
           const cellsInA = [];
           for (let r = 0; r < n; r++) {
@@ -1080,52 +1217,51 @@
         }
       }
 
-      const catCount = cats.flat().filter(Boolean).length;
-      return { solved: catCount === n };
+      return { solved: cats.flat().filter(Boolean).length === n };
     }
 
     function createPuzzle(n, preset) {
-      // 初級は「基本3ルールだけで完走できること」を妥協せず探索する
-      const maxAttempts = preset === "beginner" ? 4500 : (n >= 8 ? 800 : 1400);
-
-      for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        const seedSol = generateSolution(n);
-        const areas = buildAreasForDifficulty(n, seedSol, preset, {
-          extraSmallSeed: attempt > 800
-        });
-
-        const uniq = countSolutions(n, areas, 2);
-        if (uniq.count !== 1) continue;
-
-        const logicRes = solveWithLogic(n, areas, preset);
-        if (!logicRes.solved) continue;
-
-        return { solution: uniq.solution, areas, verifiedBeginner: preset === "beginner" };
-      }
-
-      // もし万が一、高サイズ等で初級条件を満たす盤面が上限内に見つからなかった場合は、
-      // 唯一解かつ基本3ルールで解ける盤面が出るまで追加探索する
       if (preset === "beginner") {
-        for (let extra = 0; extra < 6000; extra++) {
+        let bestSingleStart = null;
+        for (let attempt = 0; attempt < 5000; attempt++) {
           const seedSol = generateSolution(n);
-          const areas = buildAreasForDifficulty(n, seedSol, "beginner", { extraSmallSeed: true });
+          const areas = buildAreasForDifficulty(n, seedSol, "beginner");
           const uniq = countSolutions(n, areas, 2);
-          if (uniq.count === 1 && solveWithBasicThreeRulesOnly(n, areas)) {
-            return { solution: uniq.solution, areas, verifiedBeginner: true };
+          if (uniq.count !== 1) continue;
+          if (!solveWithBasicThreeRulesOnly(n, areas)) continue;
+
+          const singleCount = countSingleCandidateAreas(n, areas);
+          if (singleCount === 1) {
+            return { solution: uniq.solution, areas, verifiedBeginner: true, singleStart: true };
+          }
+          if (!bestSingleStart || singleCount < bestSingleStart.singleCount) {
+            bestSingleStart = { solution: uniq.solution, areas, verifiedBeginner: true, singleStart: singleCount === 1, singleCount };
           }
         }
+        if (bestSingleStart) return bestSingleStart;
+      }
+
+      const maxAttempts = n >= 8 ? 800 : 1400;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const seedSol = generateSolution(n);
+        const areas = buildAreasForDifficulty(n, seedSol, preset);
+        const uniq = countSolutions(n, areas, 2);
+        if (uniq.count !== 1) continue;
+        const logicRes = solveWithLogic(n, areas, preset);
+        if (!logicRes.solved) continue;
+        return { solution: uniq.solution, areas, verifiedBeginner: false, singleStart: false };
       }
 
       for (let attempt = 0; attempt < 2000; attempt++) {
         const seedSol = generateSolution(n);
         const areas = buildAreasForDifficulty(n, seedSol, preset);
         const uniq = countSolutions(n, areas, 2);
-        if (uniq.count === 1) return { solution: uniq.solution, areas, verifiedBeginner: false };
+        if (uniq.count === 1) return { solution: uniq.solution, areas, verifiedBeginner: false, singleStart: false };
       }
 
       const fallbackSol = generateSolution(n);
       const fallbackAreas = buildAreasForDifficulty(n, fallbackSol, preset);
-      return { solution: fallbackSol, areas: fallbackAreas, verifiedBeginner: false };
+      return { solution: fallbackSol, areas: fallbackAreas, verifiedBeginner: false, singleStart: false };
     }
 
     function computeNextHint() {
@@ -1526,7 +1662,7 @@
       };
     }
 
-    const boardFrameEl = document.getElementById("boardFrame");
+    const boardStageEl = document.getElementById("boardStage");
     const coordColsEl = document.getElementById("coordCols");
     const coordRowsEl = document.getElementById("coordRows");
     const boardEl = document.getElementById("board");
@@ -1541,7 +1677,7 @@
     function buildBoardDOM() {
       const n = appState.size;
       document.documentElement.style.setProperty("--grid-size", String(n));
-      boardFrameEl.classList.toggle("coords-hidden", !appState.showCoords);
+      boardStageEl.classList.toggle("coords-hidden", !appState.showCoords);
 
       coordColsEl.innerHTML = "";
       for (let c = 0; c < n; c++) {
@@ -1934,7 +2070,7 @@
       appState.showCoords = !appState.showCoords;
       toggleCoordsBtn.textContent = `座標: ${appState.showCoords ? "ON" : "OFF"}`;
       toggleCoordsBtn.classList.toggle("active-toggle", appState.showCoords);
-      boardFrameEl.classList.toggle("coords-hidden", !appState.showCoords);
+      boardStageEl.classList.toggle("coords-hidden", !appState.showCoords);
     });
 
     function startNewGame() {
@@ -1957,7 +2093,7 @@
 
       if (preset === "beginner" && !verifiedBeginner) {
         statusBannerEl.className = "status-banner warn show";
-        statusBannerEl.textContent = "現在のサイズでは基本3ルール完走型の探索上限に達したため、6×6など小さいサイズも試してみてください。";
+        statusBannerEl.textContent = "現在のサイズでは初級条件の探索上限に達したため、6×6など小さいサイズも試してみてください。";
       }
     }
 
