@@ -1162,4 +1162,837 @@
               reason: `${pos} の猫は正解配置と矛盾しています。${pos} の猫を外して空白に戻します。`,
               focusCells: [[r, c]],
               targetCells: [[r, c]],
-              applyAction: (draft) =>
+              applyAction: (draft) => { draft[r][c] = { state: STATE.EMPTY, tentative: false }; }
+            };
+          }
+          if (st === STATE.MARK_X && sol[r][c]) {
+            return {
+              badge: "誤消去の訂正",
+              reason: `${pos} には猫が入るため、${pos} の × を外して空白に戻します。`,
+              focusCells: [[r, c]],
+              targetCells: [[r, c]],
+              applyAction: (draft) => { draft[r][c] = { state: STATE.EMPTY, tentative: false }; }
+            };
+          }
+        }
+      }
+
+      // 1. 基本消去（猫の周囲8マス・同色・同行・同列）
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (cells[r][c].state === STATE.CAT) {
+            const targets = [];
+            for (let i = 0; i < n; i++) {
+              for (let j = 0; j < n; j++) {
+                if (i === r && j === c) continue;
+                if (cells[i][j].state !== STATE.EMPTY) continue;
+                if (i === r || j === c || areas[i][j] === areas[r][c] || (Math.abs(i - r) <= 1 && Math.abs(j - c) <= 1)) {
+                  targets.push([i, j]);
+                }
+              }
+            }
+            if (targets.length > 0) {
+              const pos = coordName(r, c);
+              return {
+                badge: "基本消去（猫の制約）",
+                reason: `${pos} に猫がいるため、周囲8マスや${rowLabel(r)}行・${colLabel(c)}列・${areaLabel(areas[r][c])}には別の猫を入れられません。赤枠の ${formatCoordList(targets)} に × を付けます。`,
+                focusCells: [[r, c]],
+                targetCells: targets,
+                applyAction: (draft) => {
+                  for (const [tr, tc] of targets) draft[tr][tc] = { state: STATE.MARK_X, tentative: false };
+                }
+              };
+            }
+          }
+        }
+      }
+
+      // 2. 残り1マス確定（色エリア → 行 → 列）
+      for (let a = 0; a < n; a++) {
+        let hasCat = false;
+        const empties = [];
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (areas[r][c] === a) {
+              if (cells[r][c].state === STATE.CAT) hasCat = true;
+              if (cells[r][c].state === STATE.EMPTY) empties.push([r, c]);
+            }
+          }
+        }
+        if (!hasCat && empties.length === 1) {
+          const [tr, tc] = empties[0];
+          const pos = coordName(tr, tc);
+          return {
+            badge: "色エリアの残り1マス確定",
+            reason: `${areaLabel(a)}で猫を入れられる空きマスが ${pos} の1つだけになったため、${pos} に猫が確定します。`,
+            focusCells: empties,
+            targetCells: empties,
+            applyAction: (draft) => { draft[tr][tc] = { state: STATE.CAT, tentative: false }; }
+          };
+        }
+      }
+
+      for (let r = 0; r < n; r++) {
+        if (!cells[r].some(cell => cell.state === STATE.CAT)) {
+          const empties = [];
+          for (let c = 0; c < n; c++) if (cells[r][c].state === STATE.EMPTY) empties.push([r, c]);
+          if (empties.length === 1) {
+            const [tr, tc] = empties[0];
+            const pos = coordName(tr, tc);
+            return {
+              badge: "行の残り1マス確定",
+              reason: `${rowLabel(r)}行目で猫を入れられる空きマスが ${pos} の1つだけになったため、${pos} に猫が確定します。`,
+              focusCells: empties,
+              targetCells: empties,
+              applyAction: (draft) => { draft[tr][tc] = { state: STATE.CAT, tentative: false }; }
+            };
+          }
+        }
+      }
+
+      for (let c = 0; c < n; c++) {
+        if (!Array.from({ length: n }, (_, r) => cells[r][c].state === STATE.CAT).some(Boolean)) {
+          const empties = [];
+          for (let r = 0; r < n; r++) if (cells[r][c].state === STATE.EMPTY) empties.push([r, c]);
+          if (empties.length === 1) {
+            const [tr, tc] = empties[0];
+            const pos = coordName(tr, tc);
+            return {
+              badge: "列の残り1マス確定",
+              reason: `${colLabel(c)}列目で猫を入れられる空きマスが ${pos} の1つだけになったため、${pos} に猫が確定します。`,
+              focusCells: empties,
+              targetCells: empties,
+              applyAction: (draft) => { draft[tr][tc] = { state: STATE.CAT, tentative: false }; }
+            };
+          }
+        }
+      }
+
+      if (isBeginner) {
+        return {
+          badge: "初級ルール完了／手待ち",
+          reason: "現在の盤面では基本3ルールだけで追加できる手がありません。「新しい問題」を押すか、中級・上級の出題に切り替えてみてください。",
+          focusCells: [],
+          targetCells: [],
+          applyAction: null
+        };
+      }
+
+      // 3. 複数候補の共通周囲8マス消去（2択・3択・L字・ジグザグなど）
+      for (let a = 0; a < n; a++) {
+        let hasCat = false;
+        const empties = [];
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (areas[r][c] === a) {
+              if (cells[r][c].state === STATE.CAT) hasCat = true;
+              if (cells[r][c].state === STATE.EMPTY) empties.push([r, c]);
+            }
+          }
+        }
+        if (!hasCat && empties.length >= 2) {
+          const commonTargets = getCommonNeighbors8(n, empties).filter(([rr, cc]) => cells[rr][cc].state === STATE.EMPTY);
+          if (commonTargets.length > 0) {
+            return {
+              badge: `共通周囲8マス消去（${empties.length}候補）`,
+              reason: `${areaLabel(a)}の空き候補（青枠：${formatCoordList(empties)}）のどれに猫が入っても、赤枠の ${formatCoordList(commonTargets)} は必ず猫の周囲8マスに入るため × です。`,
+              focusCells: empties,
+              targetCells: commonTargets,
+              applyAction: (draft) => {
+                for (const [tr, tc] of commonTargets) draft[tr][tc] = { state: STATE.MARK_X, tentative: false };
+              }
+            };
+          }
+        }
+      }
+
+      // 4. クレーム（行または列の候補が1色に収まる）
+      for (let r = 0; r < n; r++) {
+        if (!cells[r].some(cell => cell.state === STATE.CAT)) {
+          const empties = [];
+          for (let c = 0; c < n; c++) if (cells[r][c].state === STATE.EMPTY) empties.push([r, c]);
+          if (empties.length >= 2) {
+            const areaSet = new Set(empties.map(([rr, cc]) => areas[rr][cc]));
+            if (areaSet.size === 1) {
+              const targetA = [...areaSet][0];
+              const targets = [];
+              for (let rr = 0; rr < n; rr++) {
+                for (let cc = 0; cc < n; cc++) {
+                  if (areas[rr][cc] === targetA && rr !== r && cells[rr][cc].state === STATE.EMPTY) {
+                    targets.push([rr, cc]);
+                  }
+                }
+              }
+              if (targets.length > 0) {
+                return {
+                  badge: "行の候補が1色に集中（クレーム）",
+                  reason: `${rowLabel(r)}行目の空き候補（青枠：${formatCoordList(empties)}）はすべて${areaLabel(targetA)}に収まっています。同エリアの猫は${rowLabel(r)}行目に入るため、他行の赤枠 ${formatCoordList(targets)} は × です。`,
+                  focusCells: empties,
+                  targetCells: targets,
+                  applyAction: (draft) => {
+                    for (const [tr, tc] of targets) draft[tr][tc] = { state: STATE.MARK_X, tentative: false };
+                  }
+                };
+              }
+            }
+          }
+        }
+      }
+
+      for (let c = 0; c < n; c++) {
+        if (!Array.from({ length: n }, (_, r) => cells[r][c].state === STATE.CAT).some(Boolean)) {
+          const empties = [];
+          for (let r = 0; r < n; r++) if (cells[r][c].state === STATE.EMPTY) empties.push([r, c]);
+          if (empties.length >= 2) {
+            const areaSet = new Set(empties.map(([rr, cc]) => areas[rr][cc]));
+            if (areaSet.size === 1) {
+              const targetA = [...areaSet][0];
+              const targets = [];
+              for (let rr = 0; rr < n; rr++) {
+                for (let cc = 0; cc < n; cc++) {
+                  if (areas[rr][cc] === targetA && cc !== c && cells[rr][cc].state === STATE.EMPTY) {
+                    targets.push([rr, cc]);
+                  }
+                }
+              }
+              if (targets.length > 0) {
+                return {
+                  badge: "列の候補が1色に集中（クレーム）",
+                  reason: `${colLabel(c)}列目の空き候補（青枠：${formatCoordList(empties)}）はすべて${areaLabel(targetA)}に収まっています。同エリアの猫は${colLabel(c)}列目に入るため、他列の赤枠 ${formatCoordList(targets)} は × です。`,
+                  focusCells: empties,
+                  targetCells: targets,
+                  applyAction: (draft) => {
+                    for (const [tr, tc] of targets) draft[tr][tc] = { state: STATE.MARK_X, tentative: false };
+                  }
+                };
+              }
+            }
+          }
+        }
+      }
+
+      // 5. ポインティング（色エリアの候補が1行または1列に並ぶ）
+      for (let a = 0; a < n; a++) {
+        let hasCat = false;
+        const empties = [];
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (areas[r][c] === a) {
+              if (cells[r][c].state === STATE.CAT) hasCat = true;
+              if (cells[r][c].state === STATE.EMPTY) empties.push([r, c]);
+            }
+          }
+        }
+        if (!hasCat && empties.length >= 2) {
+          const rows = new Set(empties.map(([r]) => r));
+          if (rows.size === 1) {
+            const targetR = [...rows][0];
+            const targets = [];
+            for (let c = 0; c < n; c++) {
+              if (areas[targetR][c] !== a && cells[targetR][c].state === STATE.EMPTY) targets.push([targetR, c]);
+            }
+            if (targets.length > 0) {
+              return {
+                badge: "色の候補が1行に集中（ポインティング）",
+                reason: `${areaLabel(a)}の空き候補（青枠：${formatCoordList(empties)}）はすべて${rowLabel(targetR)}行目に並んでいます。${rowLabel(targetR)}行目の猫はこの色エリアに入るため、他色の赤枠 ${formatCoordList(targets)} は × です。`,
+                focusCells: empties,
+                targetCells: targets,
+                applyAction: (draft) => {
+                  for (const [tr, tc] of targets) draft[tr][tc] = { state: STATE.MARK_X, tentative: false };
+                }
+              };
+            }
+          }
+
+          const cols = new Set(empties.map(([, c]) => c));
+          if (cols.size === 1) {
+            const targetC = [...cols][0];
+            const targets = [];
+            for (let r = 0; r < n; r++) {
+              if (areas[r][targetC] !== a && cells[r][targetC].state === STATE.EMPTY) targets.push([r, targetC]);
+            }
+            if (targets.length > 0) {
+              return {
+                badge: "色の候補が1列に集中（ポインティング）",
+                reason: `${areaLabel(a)}の空き候補（青枠：${formatCoordList(empties)}）はすべて${colLabel(targetC)}列目に並んでいます。${colLabel(targetC)}列目の猫はこの色エリアに入るため、他色の赤枠 ${formatCoordList(targets)} は × です。`,
+                focusCells: empties,
+                targetCells: targets,
+                applyAction: (draft) => {
+                  for (const [tr, tc] of targets) draft[tr][tc] = { state: STATE.MARK_X, tentative: false };
+                }
+              };
+            }
+          }
+        }
+      }
+
+      if (appState.preset !== "advanced") {
+        return {
+          badge: "中級ルール完了／手待ち",
+          reason: "現在の盤面では中級までの手筋だけでは追加の確定消去が見つかりません。「上級」に切り替えるか、仮置きモードを試してみてください。",
+          focusCells: [],
+          targetCells: [],
+          applyAction: null
+        };
+      }
+
+      // 6. 上級：N列×N色 / N行×N色の閉じ込め
+      const isCandidate = (r, c) => cells[r][c].state !== STATE.MARK_X;
+      const areaColMasks = Array(n).fill(0);
+      const areaRowMasks = Array(n).fill(0);
+      for (let a = 0; a < n; a++) {
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (areas[r][c] === a && isCandidate(r, c)) {
+              areaColMasks[a] |= (1 << c);
+              areaRowMasks[a] |= (1 << r);
+            }
+          }
+        }
+      }
+      const popcount = (x) => { let cnt = 0; while (x) { cnt += x & 1; x >>= 1; } return cnt; };
+
+      for (let k = 2; k <= n - 2; k++) {
+        const colorIndices = Array.from({ length: n }, (_, i) => i).filter(a => areaColMasks[a] > 0);
+
+        const searchCol = (idx, picked, mask) => {
+          if (picked.length === k) {
+            if (popcount(mask) === k) {
+              const pickedSet = new Set(picked);
+              const targets = [];
+              const focus = [];
+              for (let c = 0; c < n; c++) if ((mask >> c) & 1) {
+                for (let r = 0; r < n; r++) {
+                  if (pickedSet.has(areas[r][c]) && isCandidate(r, c)) focus.push([r, c]);
+                  else if (!pickedSet.has(areas[r][c]) && cells[r][c].state === STATE.EMPTY) targets.push([r, c]);
+                }
+              }
+              if (targets.length > 0) {
+                const colNames = [];
+                for (let c = 0; c < n; c++) if ((mask >> c) & 1) colNames.push(`${colLabel(c)}列`);
+                const colorNames = picked.map(a => areaLabel(a)).join("・");
+                return {
+                  badge: `${k}列×${k}色の閉じ込め`,
+                  reason: `${colorNames}の ${k} 色の候補が ${colNames.join("・")} に収まっています。該当 ${k} 色がその ${k} 列に入るため、他色の赤枠 ${formatCoordList(targets)} は × です。`,
+                  focusCells: focus,
+                  targetCells: targets,
+                  applyAction: (draft) => {
+                    for (const [tr, tc] of targets) draft[tr][tc] = { state: STATE.MARK_X, tentative: false };
+                  }
+                };
+              }
+            }
+            return null;
+          }
+          for (let i = idx; i < colorIndices.length; i++) {
+            const a = colorIndices[i];
+            const nextMask = mask | areaColMasks[a];
+            if (popcount(nextMask) <= k) {
+              const res = searchCol(i + 1, [...picked, a], nextMask);
+              if (res) return res;
+            }
+          }
+          return null;
+        };
+        const colHint = searchCol(0, [], 0);
+        if (colHint) return colHint;
+
+        const searchRow = (idx, picked, mask) => {
+          if (picked.length === k) {
+            if (popcount(mask) === k) {
+              const pickedSet = new Set(picked);
+              const targets = [];
+              const focus = [];
+              for (let r = 0; r < n; r++) if ((mask >> r) & 1) {
+                for (let c = 0; c < n; c++) {
+                  if (pickedSet.has(areas[r][c]) && isCandidate(r, c)) focus.push([r, c]);
+                  else if (!pickedSet.has(areas[r][c]) && cells[r][c].state === STATE.EMPTY) targets.push([r, c]);
+                }
+              }
+              if (targets.length > 0) {
+                const rowNames = [];
+                for (let r = 0; r < n; r++) if ((mask >> r) & 1) rowNames.push(`${rowLabel(r)}行`);
+                const colorNames = picked.map(a => areaLabel(a)).join("・");
+                return {
+                  badge: `${k}行×${k}色の閉じ込め`,
+                  reason: `${colorNames}の ${k} 色の候補が ${rowNames.join("・")} に収まっています。該当 ${k} 色がその ${k} 行に入るため、他色の赤枠 ${formatCoordList(targets)} は × です。`,
+                  focusCells: focus,
+                  targetCells: targets,
+                  applyAction: (draft) => {
+                    for (const [tr, tc] of targets) draft[tr][tc] = { state: STATE.MARK_X, tentative: false };
+                  }
+                };
+              }
+            }
+            return null;
+          }
+          for (let i = idx; i < colorIndices.length; i++) {
+            const a = colorIndices[i];
+            const nextMask = mask | areaRowMasks[a];
+            if (popcount(nextMask) <= k) {
+              const res = searchRow(i + 1, [...picked, a], nextMask);
+              if (res) return res;
+            }
+          }
+          return null;
+        };
+        const rowHint = searchRow(0, [], 0);
+        if (rowHint) return rowHint;
+      }
+
+      return {
+        badge: "直接の定石なし（仮置き・背理法の検討）",
+        reason: "現在の盤面では単一の確定・交差・閉じ込めだけでは直接の消去マスが見つかりません。仮置きモードで候補を試して矛盾がないか確かめてみてください。",
+        focusCells: [],
+        targetCells: [],
+        applyAction: null
+      };
+    }
+
+    // =========================================================================
+    // 描画・A1座標ヘッダー・スマホ指なぞり連続×・履歴・ヒント制御
+    // =========================================================================
+    const boardFrameEl = document.getElementById("boardFrame");
+    const coordColsEl = document.getElementById("coordCols");
+    const coordRowsEl = document.getElementById("coordRows");
+    const boardEl = document.getElementById("board");
+    const hintBoxEl = document.getElementById("hintBox");
+    const hintBtn = document.getElementById("hintBtn");
+    const applyHintNowBtn = document.getElementById("applyHintNowBtn");
+    const undoBtn = document.getElementById("undoBtn");
+    const redoBtn = document.getElementById("redoBtn");
+    const jumpValidBtn = document.getElementById("jumpValidBtn");
+    const statusBannerEl = document.getElementById("statusBanner");
+
+    function buildBoardDOM() {
+      const n = appState.size;
+      document.documentElement.style.setProperty("--grid-size", String(n));
+      boardFrameEl.classList.toggle("coords-hidden", !appState.showCoords);
+
+      coordColsEl.innerHTML = "";
+      for (let c = 0; c < n; c++) {
+        const div = document.createElement("div");
+        div.className = "coord-label";
+        div.textContent = colLabel(c);
+        coordColsEl.appendChild(div);
+      }
+
+      coordRowsEl.innerHTML = "";
+      for (let r = 0; r < n; r++) {
+        const div = document.createElement("div");
+        div.className = "coord-label";
+        div.textContent = rowLabel(r);
+        coordRowsEl.appendChild(div);
+      }
+
+      boardEl.innerHTML = "";
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const a = appState.areas[r][c];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cell";
+          btn.dataset.row = r;
+          btn.dataset.col = c;
+          btn.dataset.area = a;
+          btn.dataset.state = "empty";
+          btn.dataset.tentative = "false";
+          btn.setAttribute("aria-label", coordName(r, c));
+
+          if (r === 0 || appState.areas[r - 1][c] !== a) btn.classList.add("border-top");
+          if (r === n - 1 || appState.areas[r + 1][c] !== a) btn.classList.add("border-bottom");
+          if (c === 0 || appState.areas[r][c - 1] !== a) btn.classList.add("border-left");
+          if (c === n - 1 || appState.areas[r][c + 1] !== a) btn.classList.add("border-right");
+
+          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("class", "cell-icon");
+          svg.setAttribute("aria-hidden", "true");
+          const useEl = document.createElementNS("http://www.w3.org/2000/svg", "use");
+          useEl.setAttribute("href", "#icon-mark-x");
+          svg.appendChild(useEl);
+
+          const badge = document.createElement("span");
+          badge.className = "tentative-badge";
+          badge.textContent = "?";
+
+          btn.appendChild(svg);
+          btn.appendChild(badge);
+          boardEl.appendChild(btn);
+        }
+      }
+    }
+
+    function renderAll() {
+      const n = appState.size;
+      let catCount = 0;
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const cellData = appState.cells[r][c];
+          const btn = boardEl.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+          const useEl = btn.querySelector("use");
+
+          if (cellData.state === STATE.CAT) {
+            btn.dataset.state = "cat";
+            useEl.setAttribute("href", "#icon-cat");
+            catCount++;
+          } else if (cellData.state === STATE.MARK_X) {
+            btn.dataset.state = "mark-x";
+            useEl.setAttribute("href", "#icon-mark-x");
+          } else {
+            btn.dataset.state = "empty";
+          }
+
+          btn.dataset.tentative = cellData.tentative ? "true" : "false";
+
+          const key = `${r},${c}`;
+          if (appState.highlights[key]) btn.dataset.highlight = appState.highlights[key];
+          else delete btn.dataset.highlight;
+
+          if (appState.submitMarks[key]) btn.dataset.submitStatus = appState.submitMarks[key];
+          else delete btn.dataset.submitStatus;
+        }
+      }
+
+      document.getElementById("catCountLabel").textContent = `猫: ${catCount} / ${n}`;
+      document.getElementById("historyPosLabel").textContent =
+        `履歴: ${Math.max(0, appState.cursor)} / ${Math.max(0, appState.history.length - 1)}`;
+
+      undoBtn.disabled = appState.cursor <= 0;
+      redoBtn.disabled = appState.cursor >= appState.history.length - 1;
+      jumpValidBtn.disabled = findLastConsistentIndex() === appState.cursor;
+      applyHintNowBtn.disabled = !(appState.currentHint && typeof appState.currentHint.applyAction === "function");
+    }
+
+    function resetHintDisplay(clearHighlights = true) {
+      appState.currentHint = null;
+      appState.hintStage = 0;
+      if (clearHighlights) appState.highlights = {};
+      hintBtn.textContent = "ヒントを見る（1. 注目箇所）";
+      hintBoxEl.innerHTML =
+        `<div class="hint-badge">STEP 1 → STEP 2</div>` +
+        `<div>「ヒントを見る」を押すと、まず<strong>注目すべき行・列・色エリアや根拠マス（A1形式）</strong>をハイライトします。もう一度押すと<strong>理由の解説</strong>を表示します。</div>`;
+    }
+
+    function clearSubmitBanner() {
+      appState.submitMarks = {};
+      statusBannerEl.className = "status-banner";
+      statusBannerEl.textContent = "";
+    }
+
+    function applyCurrentHintToBoard() {
+      if (!appState.currentHint || typeof appState.currentHint.applyAction !== "function") return;
+      const draft = cloneCells(appState.cells);
+      appState.currentHint.applyAction(draft);
+      appState.cells = draft;
+      pushHistory(`ヒント反映: ${appState.currentHint.badge}`);
+    }
+
+    let isDraggingX = false;
+    let dragSetValue = null;
+    let dragChangedAny = false;
+    let lastDraggedKey = "";
+    let lastTapTime = 0;
+    let lastTapKey = "";
+
+    function applyDragAtPoint(clientX, clientY) {
+      const el = document.elementFromPoint(clientX, clientY);
+      const cellEl = el ? el.closest(".cell") : null;
+      if (!cellEl) return;
+      const r = Number(cellEl.dataset.row);
+      const c = Number(cellEl.dataset.col);
+      const key = `${r},${c}`;
+      if (key === lastDraggedKey) return;
+      lastDraggedKey = key;
+
+      const cur = appState.cells[r][c];
+      if (cur.state === STATE.CAT) return;
+      if (cur.state !== dragSetValue) {
+        appState.cells[r][c] = {
+          state: dragSetValue,
+          tentative: dragSetValue === STATE.MARK_X ? appState.tentativeMode : false
+        };
+        dragChangedAny = true;
+        renderAll();
+      }
+    }
+
+    boardEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      const cellEl = e.target.closest(".cell");
+      if (!cellEl) return;
+      const r = Number(cellEl.dataset.row);
+      const c = Number(cellEl.dataset.col);
+      const pos = coordName(r, c);
+      const key = `${r},${c}`;
+      const now = Date.now();
+
+      if (lastTapKey === key && now - lastTapTime < 340) {
+        lastTapTime = 0;
+        lastTapKey = "";
+        isDraggingX = false;
+        const cur = appState.cells[r][c];
+        if (cur.state === STATE.CAT) {
+          appState.cells[r][c] = { state: STATE.EMPTY, tentative: false };
+          pushHistory(`${pos} の猫を外す`);
+        } else {
+          appState.cells[r][c] = { state: STATE.CAT, tentative: appState.tentativeMode };
+          pushHistory(`${pos} に猫を配置${appState.tentativeMode ? "（仮）" : ""}`);
+        }
+        return;
+      }
+
+      lastTapTime = now;
+      lastTapKey = key;
+
+      const cur = appState.cells[r][c];
+      if (cur.state === STATE.CAT) return;
+      isDraggingX = true;
+      dragChangedAny = false;
+      lastDraggedKey = key;
+      dragSetValue = cur.state === STATE.MARK_X ? STATE.EMPTY : STATE.MARK_X;
+      appState.cells[r][c] = {
+        state: dragSetValue,
+        tentative: dragSetValue === STATE.MARK_X ? appState.tentativeMode : false
+      };
+      dragChangedAny = true;
+      renderAll();
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDraggingX || dragSetValue === null) return;
+      applyDragAtPoint(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (isDraggingX && dragChangedAny) {
+        pushHistory(`×印の更新${appState.tentativeMode ? "（仮）" : ""}`);
+      }
+      isDraggingX = false;
+      dragSetValue = null;
+      dragChangedAny = false;
+      lastDraggedKey = "";
+    });
+
+    function findLastConsistentIndex() {
+      let lastValid = 0;
+      for (let i = 0; i <= appState.cursor; i++) {
+        if (appState.history[i].isConsistent) lastValid = i;
+        else break;
+      }
+      return lastValid;
+    }
+
+    function computeDiffHighlights(prevCells, nextCells, cssClass) {
+      const n = appState.size;
+      const map = {};
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (prevCells[r][c].state !== nextCells[r][c].state || prevCells[r][c].tentative !== nextCells[r][c].tentative) {
+            map[`${r},${c}`] = cssClass;
+          }
+        }
+      }
+      return map;
+    }
+
+    undoBtn.addEventListener("click", () => {
+      if (appState.cursor <= 0) return;
+      const prev = appState.cells;
+      appState.cursor--;
+      appState.cells = cloneCells(appState.history[appState.cursor].cells);
+      appState.highlights = computeDiffHighlights(prev, appState.cells, "redo-diff");
+      resetHintDisplay(false);
+      clearSubmitBanner();
+      renderAll();
+    });
+
+    redoBtn.addEventListener("click", () => {
+      if (appState.cursor >= appState.history.length - 1) return;
+      const prev = appState.cells;
+      appState.cursor++;
+      appState.cells = cloneCells(appState.history[appState.cursor].cells);
+      appState.highlights = computeDiffHighlights(prev, appState.cells, "redo-diff");
+      resetHintDisplay(false);
+      clearSubmitBanner();
+      renderAll();
+    });
+
+    jumpValidBtn.addEventListener("click", () => {
+      const targetIdx = findLastConsistentIndex();
+      if (targetIdx === appState.cursor) return;
+      appState.cursor = targetIdx;
+      appState.cells = cloneCells(appState.history[targetIdx].cells);
+      appState.highlights = {};
+      resetHintDisplay(true);
+      clearSubmitBanner();
+      renderAll();
+      statusBannerEl.className = "status-banner warn show";
+      statusBannerEl.textContent = "間違う直前の正常状態に戻りました。「Redo」を押すと次の操作（誤操作）を再現できます。";
+    });
+
+    const tentativeModeBtn = document.getElementById("tentativeModeBtn");
+    tentativeModeBtn.addEventListener("click", () => {
+      appState.tentativeMode = !appState.tentativeMode;
+      tentativeModeBtn.textContent = `仮置きモード: ${appState.tentativeMode ? "ON" : "OFF"}`;
+      tentativeModeBtn.classList.toggle("active-toggle", appState.tentativeMode);
+    });
+
+    document.getElementById("promoteTentativeBtn").addEventListener("click", () => {
+      let changed = false;
+      for (let r = 0; r < appState.size; r++) {
+        for (let c = 0; c < appState.size; c++) {
+          if (appState.cells[r][c].tentative) {
+            appState.cells[r][c].tentative = false;
+            changed = true;
+          }
+        }
+      }
+      if (changed) pushHistory("仮置きを確定に昇格");
+    });
+
+    document.getElementById("clearTentativeBtn").addEventListener("click", () => {
+      let changed = false;
+      for (let r = 0; r < appState.size; r++) {
+        for (let c = 0; c < appState.size; c++) {
+          if (appState.cells[r][c].tentative) {
+            appState.cells[r][c] = { state: STATE.EMPTY, tentative: false };
+            changed = true;
+          }
+        }
+      }
+      if (changed) pushHistory("仮置きを全消去");
+    });
+
+    const applyManualBtn = document.getElementById("applyManualBtn");
+    const applyAutoBtn = document.getElementById("applyAutoBtn");
+
+    applyManualBtn.addEventListener("click", () => {
+      appState.applyMode = "manual";
+      applyManualBtn.classList.add("active-toggle");
+      applyAutoBtn.classList.remove("active-toggle");
+    });
+
+    applyAutoBtn.addEventListener("click", () => {
+      appState.applyMode = "auto";
+      applyAutoBtn.classList.add("active-toggle");
+      applyManualBtn.classList.remove("active-toggle");
+    });
+
+    hintBtn.addEventListener("click", () => {
+      if (!appState.currentHint) {
+        const hint = computeNextHint();
+        appState.currentHint = hint;
+        appState.hintStage = 1;
+        appState.highlights = {};
+        for (const [r, c] of (hint.focusCells || [])) appState.highlights[`${r},${c}`] = "focus";
+        for (const [r, c] of (hint.targetCells || [])) appState.highlights[`${r},${c}`] = "target";
+
+        hintBtn.textContent = "理由を表示（2. 解説）";
+        hintBoxEl.innerHTML =
+          `<div class="hint-badge">STEP 1: 注目ハイライト</div>` +
+          `<div>青枠（注目・根拠）と赤枠（消去・確定対象）が表示されています。自力で理由がわかればそのまま盤面に反映し、わからなければ「理由を表示」を押してください。</div>`;
+        renderAll();
+        return;
+      }
+
+      if (appState.hintStage === 1) {
+        appState.hintStage = 2;
+        hintBtn.textContent = "次のヒントを見る";
+        hintBoxEl.innerHTML =
+          `<div class="hint-badge">STEP 2: ${appState.currentHint.badge}</div>` +
+          `<div>${appState.currentHint.reason}</div>`;
+        renderAll();
+
+        if (appState.applyMode === "auto") applyCurrentHintToBoard();
+        return;
+      }
+
+      resetHintDisplay(true);
+      hintBtn.click();
+    });
+
+    applyHintNowBtn.addEventListener("click", () => applyCurrentHintToBoard());
+
+    document.getElementById("clearHighlightBtn").addEventListener("click", () => {
+      resetHintDisplay(true);
+      clearSubmitBanner();
+      renderAll();
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      const n = appState.size;
+      appState.submitMarks = {};
+      let allCorrect = true;
+      let catCount = 0;
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const st = appState.cells[r][c].state;
+          const isSolCat = appState.solution[r][c];
+          if (st === STATE.CAT) catCount++;
+
+          if (isSolCat && st !== STATE.CAT) {
+            appState.submitMarks[`${r},${c}`] = "ng";
+            allCorrect = false;
+          } else if (!isSolCat && st === STATE.CAT) {
+            appState.submitMarks[`${r},${c}`] = "ng";
+            allCorrect = false;
+          } else if (isSolCat && st === STATE.CAT) {
+            appState.submitMarks[`${r},${c}`] = "ok";
+          }
+        }
+      }
+
+      renderAll();
+      if (allCorrect && catCount === n) {
+        statusBannerEl.className = "status-banner success show";
+        statusBannerEl.textContent = "正解です！すべての猫が正しい位置に配置されています。";
+      } else {
+        statusBannerEl.className = "status-banner warn show";
+        statusBannerEl.textContent =
+          `まだ一致していない箇所があります（現在 ${catCount}/${n} 匹）。Undo・間違う直前まで戻る・ヒントを活用して見直してみてください。`;
+      }
+    });
+
+    const toggleCoordsBtn = document.getElementById("toggleCoordsBtn");
+    toggleCoordsBtn.addEventListener("click", () => {
+      appState.showCoords = !appState.showCoords;
+      toggleCoordsBtn.textContent = `座標: ${appState.showCoords ? "ON" : "OFF"}`;
+      toggleCoordsBtn.classList.toggle("active-toggle", appState.showCoords);
+      boardFrameEl.classList.toggle("coords-hidden", !appState.showCoords);
+    });
+
+    function startNewGame() {
+      const preset = document.getElementById("presetSelect").value;
+      const size = Number(document.getElementById("sizeSelect").value);
+      appState.preset = preset;
+      appState.size = size;
+
+      const { solution, areas } = createPuzzle(size, preset);
+      appState.solution = solution;
+      appState.areas = areas;
+      appState.cells = createEmptyCells(size);
+      appState.history = [];
+      appState.cursor = -1;
+      appState.highlights = {};
+      appState.submitMarks = {};
+
+      buildBoardDOM();
+      pushHistory("初期盤面");
+    }
+
+    document.getElementById("newGameBtn").addEventListener("click", startNewGame);
+    document.getElementById("presetSelect").addEventListener("change", (e) => {
+      const val = e.target.value;
+      const sizeSelect = document.getElementById("sizeSelect");
+      if (val === "beginner") sizeSelect.value = "6";
+      else if (val === "advanced") sizeSelect.value = "8";
+      startNewGame();
+    });
+    document.getElementById("sizeSelect").addEventListener("change", startNewGame);
+
+    startNewGame();
+  </script>
+</body>
+</html>
