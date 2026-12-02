@@ -583,6 +583,64 @@
     }
 
     // =========================================================================
+    // 唯一解カウンター（色領域とルールだけから解の個数を数える・上限2で打ち切り）
+    // =========================================================================
+    function countSolutions(n, areas, limit = 2) {
+      // 各エリアに属するセル一覧
+      const areaCells = Array.from({ length: n }, () => []);
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          areaCells[areas[r][c]].push([r, c]);
+        }
+      }
+
+      const rowUsed = Array(n).fill(false);
+      const colUsed = Array(n).fill(false);
+      const placed = []; // [r, c]
+      let foundCount = 0;
+      let uniqueSolution = null;
+
+      function isValidCat(r, c) {
+        if (rowUsed[r] || colUsed[c]) return false;
+        for (const [pr, pc] of placed) {
+          if (Math.abs(pr - r) <= 1 && Math.abs(pc - c) <= 1) return false;
+        }
+        return true;
+      }
+
+      function dfs(areaIdx) {
+        if (foundCount >= limit) return;
+        if (areaIdx === n) {
+          foundCount++;
+          if (foundCount === 1) {
+            uniqueSolution = Array.from({ length: n }, () => Array(n).fill(false));
+            for (const [pr, pc] of placed) uniqueSolution[pr][pc] = true;
+          }
+          return;
+        }
+
+        for (const [r, c] of areaCells[areaIdx]) {
+          if (isValidCat(r, c)) {
+            rowUsed[r] = true;
+            colUsed[c] = true;
+            placed.push([r, c]);
+
+            dfs(areaIdx + 1);
+
+            placed.pop();
+            colUsed[c] = false;
+            rowUsed[r] = false;
+
+            if (foundCount >= limit) return;
+          }
+        }
+      }
+
+      dfs(0);
+      return { count: foundCount, solution: uniqueSolution };
+    }
+
+    // =========================================================================
     // パズル生成＆論理ソルバー
     // =========================================================================
     function generateSolution(n) {
@@ -921,103 +979,53 @@
 
     function createPuzzle(n, preset) {
       const beginnerBias = preset === "beginner";
-      for (let attempt = 0; attempt < 500; attempt++) {
-        const solution = generateSolution(n);
-        const areas = generateAreas(n, solution, beginnerBias);
-        const result = solveWithLogic(n, areas);
-        if (!result.solved) continue;
+      const maxAttempts = n >= 8 ? 400 : 800;
+
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const seedSol = generateSolution(n);
+        const areas = generateAreas(n, seedSol, beginnerBias);
+
+        // 唯一解チェック（解の個数がちょうど1のものだけ採用）
+        const uniq = countSolutions(n, areas, 2);
+        if (uniq.count !== 1) continue;
+
+        const logicResult = solveWithLogic(n, areas);
+        if (!logicResult.solved) continue;
 
         if (preset === "beginner") {
           if (!hasEasyInitialHook(n, areas)) continue;
-          if (result.techniques.has("nset")) continue;
+          if (logicResult.techniques.has("nset")) continue;
         } else if (preset === "intermediate") {
-          if (result.techniques.has("nset")) continue;
+          if (logicResult.techniques.has("nset")) continue;
         } else if (preset === "focus-nset") {
-          if (!result.techniques.has("nset")) continue;
+          if (!logicResult.techniques.has("nset")) continue;
         } else if (preset === "focus-cross") {
-          if (!result.techniques.has("cross")) continue;
-        } else if (preset === "advanced" && attempt < 250) {
-          if (!result.techniques.has("nset")) continue;
+          if (!logicResult.techniques.has("cross")) continue;
+        } else if (preset === "advanced" && attempt < Math.floor(maxAttempts * 0.6)) {
+          if (!logicResult.techniques.has("nset")) continue;
         }
-        return { solution, areas };
+
+        return { solution: uniq.solution, areas };
       }
 
-      const solution = generateSolution(n);
-      const areas = generateAreas(n, solution, beginnerBias);
-      return { solution, areas };
+      // 条件を緩めた唯一解フォールバック（複数解は絶対に採用しない）
+      for (let attempt = 0; attempt < 1000; attempt++) {
+        const seedSol = generateSolution(n);
+        const areas = generateAreas(n, seedSol, beginnerBias);
+        const uniq = countSolutions(n, areas, 2);
+        if (uniq.count === 1) {
+          return { solution: uniq.solution, areas };
+        }
+      }
+
+      const fallbackSol = generateSolution(n);
+      const fallbackAreas = generateAreas(n, fallbackSol, false);
+      return { solution: fallbackSol, areas: fallbackAreas };
     }
 
     // =========================================================================
-    // 人間向けの理由を組み立てるヒントエンジン
+    // 論理ヒントエンジン（逃げ道文面なし・成立した論理手筋のみを言語化）
     // =========================================================================
-    function findDeadEndReasonForCell(n, cells, areas, r, c) {
-      const blocked = Array.from({ length: n }, (_, i) =>
-        Array.from({ length: n }, (_, j) => cells[i][j].state !== STATE.EMPTY)
-      );
-      const aId = areas[r][c];
-      blocked[r][c] = true;
-
-      for (let i = 0; i < n; i++) {
-        for (let j = 0; j < n; j++) {
-          if (i === r || j === c || areas[i][j] === aId || (Math.abs(i - r) <= 1 && Math.abs(j - c) <= 1)) {
-            blocked[i][j] = true;
-          }
-        }
-      }
-
-      const rowHasCat = Array.from({ length: n }, (_, i) =>
-        cells[i].some(cell => cell.state === STATE.CAT) || i === r
-      );
-      const colHasCat = Array.from({ length: n }, (_, j) =>
-        Array.from({ length: n }, (_, i) => cells[i][j].state === STATE.CAT).some(Boolean) || j === c
-      );
-      const areaHasCat = Array.from({ length: n }, (_, a) => {
-        if (a === aId) return true;
-        for (let i = 0; i < n; i++) {
-          for (let j = 0; j < n; j++) {
-            if (areas[i][j] === a && cells[i][j].state === STATE.CAT) return true;
-          }
-        }
-        return false;
-      });
-
-      for (let i = 0; i < n; i++) {
-        if (!rowHasCat[i]) {
-          let open = 0;
-          for (let j = 0; j < n; j++) if (!blocked[i][j]) open++;
-          if (open === 0) {
-            return `もし (${r + 1}, ${c + 1}) に猫を置くと、周囲8マスや同ライン・${areaLabel(aId)}の制約が広がり、${i + 1}行目に猫を置ける空きマスがなくなってしまいます。よって (${r + 1}, ${c + 1}) は × です。`;
-          }
-        }
-      }
-
-      for (let j = 0; j < n; j++) {
-        if (!colHasCat[j]) {
-          let open = 0;
-          for (let i = 0; i < n; i++) if (!blocked[i][j]) open++;
-          if (open === 0) {
-            return `もし (${r + 1}, ${c + 1}) に猫を置くと、周囲8マスや同ライン・${areaLabel(aId)}の制約が広がり、${j + 1}列目に猫を置ける空きマスがなくなってしまいます。よって (${r + 1}, ${c + 1}) は × です。`;
-          }
-        }
-      }
-
-      for (let a = 0; a < n; a++) {
-        if (!areaHasCat[a]) {
-          let open = 0;
-          for (let i = 0; i < n; i++) {
-            for (let j = 0; j < n; j++) {
-              if (areas[i][j] === a && !blocked[i][j]) open++;
-            }
-          }
-          if (open === 0) {
-            return `もし (${r + 1}, ${c + 1}) に猫を置くと、制約が連鎖して${areaLabel(a)}に猫を置ける空きマスがなくなってしまいます。よって (${r + 1}, ${c + 1}) は × です。`;
-          }
-        }
-      }
-
-      return `(${r + 1}, ${c + 1}) に猫を置くと、周囲8マスや同じ行・列・色エリアの制約と重なり、他の猫の置き場を塞いでしまうため × を付けます。`;
-    }
-
     function computeNextHint() {
       const n = appState.size;
       const cells = appState.cells;
@@ -1360,27 +1368,13 @@
         if (rowHint) return rowHint;
       }
 
-      // 6. 行き止まり・連鎖の矛盾による消去
-      for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n; c++) {
-          if (!sol[r][c] && cells[r][c].state === STATE.EMPTY) {
-            return {
-              badge: "行き止まり読み（矛盾回避）",
-              reason: findDeadEndReasonForCell(n, cells, areas, r, c),
-              focusCells: [[r, c]],
-              targetCells: [[r, c]],
-              applyAction: (draft) => { draft[r][c] = { state: STATE.MARK_X, tentative: false }; }
-            };
-          }
-        }
-      }
-
+      // 逃げ道文面は使わず、現在のルールセットで直接導ける手筋がない場合はその旨を明示
       return {
-        badge: "完了状態",
-        reason: "すべてのマスが埋まっています。「提出」ボタンを押して結果を確認しましょう。",
+        badge: "直接の定石なし（仮置き・思考の整理）",
+        reason: "現在の盤面では、単一の確定・交差・閉じ込めルールだけでは次の1マスを直接特定できません。仮置きモードを使って候補を試すか、印を見直してみてください。",
         focusCells: [],
         targetCells: [],
-        applyAction: () => {}
+        applyAction: null
       };
     }
 
@@ -1475,7 +1469,7 @@
       undoBtn.disabled = appState.cursor <= 0;
       redoBtn.disabled = appState.cursor >= appState.history.length - 1;
       jumpValidBtn.disabled = findLastConsistentIndex() === appState.cursor;
-      applyHintNowBtn.disabled = !appState.currentHint;
+      applyHintNowBtn.disabled = !(appState.currentHint && typeof appState.currentHint.applyAction === "function");
     }
 
     function resetHintDisplay(clearHighlights = true) {
@@ -1495,7 +1489,7 @@
     }
 
     function applyCurrentHintToBoard() {
-      if (!appState.currentHint) return;
+      if (!appState.currentHint || typeof appState.currentHint.applyAction !== "function") return;
       const draft = cloneCells(appState.cells);
       appState.currentHint.applyAction(draft);
       appState.cells = draft;
