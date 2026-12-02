@@ -173,6 +173,7 @@
       color: var(--text-muted);
     }
 
+    /* === 盤面グリッド（高さ完全固定 & 指なぞり対応） === */
     .board {
       display: grid;
       grid-template-columns: repeat(var(--grid-size), minmax(0, 1fr));
@@ -442,11 +443,11 @@
         <label>
           出題:
           <select id="presetSelect">
-            <option value="beginner" selected>初級（1マス色／1色ラインあり）</option>
-            <option value="intermediate">中級（行・列×エリア交差）</option>
-            <option value="advanced">上級（Nセット閉じ込め重視）</option>
-            <option value="focus-nset">特化：Nセット閉じ込め</option>
-            <option value="focus-cross">特化：ポインティング／クレーム</option>
+            <option value="beginner" selected>初級（基本ルールのみ）</option>
+            <option value="intermediate">中級（行・列×色の交差）</option>
+            <option value="advanced">上級（N行/列×N色閉じ込め重視）</option>
+            <option value="focus-nset">特化：N行/列×N色閉じ込め</option>
+            <option value="focus-cross">特化：交差・クロス確定</option>
           </select>
         </label>
         <label>
@@ -521,6 +522,11 @@
 
   <script>
     const STATE = { EMPTY: 0, MARK_X: 1, CAT: 2 };
+    const AREA_NAMES = [
+      "コーラルピンク", "ミントグリーン", "ペリウィンクルブルー",
+      "バタークリーム", "ラベンダー", "アプリコット",
+      "アイスシアン", "ピスタチオ", "オーキッドピンク"
+    ];
 
     const appState = {
       size: 6,
@@ -537,6 +543,10 @@
       highlights: {},
       submitMarks: {}
     };
+
+    function areaLabel(a) {
+      return AREA_NAMES[a] ? `${AREA_NAMES[a]}エリア` : `エリア${a + 1}`;
+    }
 
     function cloneCells(cells) {
       return cells.map(row => row.map(cell => ({ state: cell.state, tentative: cell.tentative })));
@@ -625,9 +635,7 @@
         }
       }
 
-      // 初級モードのときはシードの1つを「成長しにくいシード（1マスになりやすい）」にする
       const tinySeedId = beginnerBias ? Math.floor(Math.random() * n) : -1;
-
       let unassigned = n * n - n;
       const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
 
@@ -635,7 +643,6 @@
         const order = [...seeds].sort(() => Math.random() - 0.5);
         let progressed = false;
         for (const seed of order) {
-          // 初級で選んだシードは90%の確率で成長をスキップし、1マスエリアを残しやすくする
           if (seed.id === tinySeedId && Math.random() < 0.92) continue;
 
           const frontier = [];
@@ -666,7 +673,6 @@
           }
         }
         if (!progressed) {
-          // 残りマスがあれば制約なしで埋める
           for (let r = 0; r < n; r++) {
             for (let c = 0; c < n; c++) {
               if (areas[r][c] === -1) {
@@ -688,30 +694,19 @@
       return areas;
     }
 
-    // 初級用チェック：「1マスだけの色エリア」または「1色だけで構成された行・列（他行/他列に同色あり）」が存在するか
     function hasEasyInitialHook(n, areas) {
       const areaCounts = Array(n).fill(0);
-      for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n; c++) {
-          areaCounts[areas[r][c]]++;
-        }
-      }
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) areaCounts[areas[r][c]]++;
       if (areaCounts.some(cnt => cnt === 1)) return true;
 
       for (let r = 0; r < n; r++) {
         const set = new Set(areas[r]);
-        if (set.size === 1) {
-          const a = [...set][0];
-          if (areaCounts[a] > n) return true;
-        }
+        if (set.size === 1 && areaCounts[[...set][0]] > n) return true;
       }
       for (let c = 0; c < n; c++) {
         const set = new Set();
         for (let r = 0; r < n; r++) set.add(areas[r][c]);
-        if (set.size === 1) {
-          const a = [...set][0];
-          if (areaCounts[a] > n) return true;
-        }
+        if (set.size === 1 && areaCounts[[...set][0]] > n) return true;
       }
       return false;
     }
@@ -786,7 +781,7 @@
         }
         if (progress) continue;
 
-        // 2. ポインティング・クレーム
+        // 2. ポインティング・クレーム（行/列と色の交差）
         for (let a = 0; a < n; a++) {
           const cellsInA = [];
           for (let r = 0; r < n; r++) {
@@ -933,7 +928,6 @@
         if (!result.solved) continue;
 
         if (preset === "beginner") {
-          // 最初から「1マスだけの色エリア」または「1色だけの行・列」があり、Nセット不要で解ける盤面のみ
           if (!hasEasyInitialHook(n, areas)) continue;
           if (result.techniques.has("nset")) continue;
         } else if (preset === "intermediate") {
@@ -954,8 +948,76 @@
     }
 
     // =========================================================================
-    // 論理ヒントエンジン（推論ステップを1つずつ説明付きで提示）
+    // 人間向けの理由を組み立てるヒントエンジン
     // =========================================================================
+    function findDeadEndReasonForCell(n, cells, areas, r, c) {
+      const blocked = Array.from({ length: n }, (_, i) =>
+        Array.from({ length: n }, (_, j) => cells[i][j].state !== STATE.EMPTY)
+      );
+      const aId = areas[r][c];
+      blocked[r][c] = true;
+
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (i === r || j === c || areas[i][j] === aId || (Math.abs(i - r) <= 1 && Math.abs(j - c) <= 1)) {
+            blocked[i][j] = true;
+          }
+        }
+      }
+
+      const rowHasCat = Array.from({ length: n }, (_, i) =>
+        cells[i].some(cell => cell.state === STATE.CAT) || i === r
+      );
+      const colHasCat = Array.from({ length: n }, (_, j) =>
+        Array.from({ length: n }, (_, i) => cells[i][j].state === STATE.CAT).some(Boolean) || j === c
+      );
+      const areaHasCat = Array.from({ length: n }, (_, a) => {
+        if (a === aId) return true;
+        for (let i = 0; i < n; i++) {
+          for (let j = 0; j < n; j++) {
+            if (areas[i][j] === a && cells[i][j].state === STATE.CAT) return true;
+          }
+        }
+        return false;
+      });
+
+      for (let i = 0; i < n; i++) {
+        if (!rowHasCat[i]) {
+          let open = 0;
+          for (let j = 0; j < n; j++) if (!blocked[i][j]) open++;
+          if (open === 0) {
+            return `もし (${r + 1}, ${c + 1}) に猫を置くと、周囲8マスや同ライン・${areaLabel(aId)}の制約が広がり、${i + 1}行目に猫を置ける空きマスがなくなってしまいます。よって (${r + 1}, ${c + 1}) は × です。`;
+          }
+        }
+      }
+
+      for (let j = 0; j < n; j++) {
+        if (!colHasCat[j]) {
+          let open = 0;
+          for (let i = 0; i < n; i++) if (!blocked[i][j]) open++;
+          if (open === 0) {
+            return `もし (${r + 1}, ${c + 1}) に猫を置くと、周囲8マスや同ライン・${areaLabel(aId)}の制約が広がり、${j + 1}列目に猫を置ける空きマスがなくなってしまいます。よって (${r + 1}, ${c + 1}) は × です。`;
+          }
+        }
+      }
+
+      for (let a = 0; a < n; a++) {
+        if (!areaHasCat[a]) {
+          let open = 0;
+          for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+              if (areas[i][j] === a && !blocked[i][j]) open++;
+            }
+          }
+          if (open === 0) {
+            return `もし (${r + 1}, ${c + 1}) に猫を置くと、制約が連鎖して${areaLabel(a)}に猫を置ける空きマスがなくなってしまいます。よって (${r + 1}, ${c + 1}) は × です。`;
+          }
+        }
+      }
+
+      return `(${r + 1}, ${c + 1}) に猫を置くと、周囲8マスや同じ行・列・色エリアの制約と重なり、他の猫の置き場を塞いでしまうため × を付けます。`;
+    }
+
     function computeNextHint() {
       const n = appState.size;
       const cells = appState.cells;
@@ -987,7 +1049,7 @@
         }
       }
 
-      // 1. 既配置の猫による基本消去
+      // 1. 猫のまわりは全部ダメ＆同じ行・列・色エリアの残りマス消去
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
           if (cells[r][c].state === STATE.CAT) {
@@ -1004,7 +1066,7 @@
             if (targets.length > 0) {
               return {
                 badge: "基本消去（猫の制約）",
-                reason: `(${r + 1}, ${c + 1}) に猫がいるため、同じ行・列・色エリアおよび周囲8マス（縦・横・斜め）には猫を置けません。対象マスに × を付けます。`,
+                reason: `(${r + 1}, ${c + 1}) に猫がいるため、周囲8マスや同じ行・列・${areaLabel(areas[r][c])}には別の猫を入れられません。残りの空きマス（赤枠）に × を付けます。`,
                 focusCells: [[r, c]],
                 targetCells: targets,
                 applyAction: (draft) => {
@@ -1032,7 +1094,7 @@
           const [tr, tc] = empties[0];
           return {
             badge: "色エリアの残り1マス確定",
-            reason: `この色エリアで置ける空きマスが (${tr + 1}, ${tc + 1}) の1つだけなので、ここに猫が確定します。`,
+            reason: `${areaLabel(a)}で猫を入れられる空きマスが (${tr + 1}, ${tc + 1}) の1つだけになったため、ここに猫が確定します。`,
             focusCells: empties,
             targetCells: empties,
             applyAction: (draft) => { draft[tr][tc] = { state: STATE.CAT, tentative: false }; }
@@ -1048,7 +1110,7 @@
             const [tr, tc] = empties[0];
             return {
               badge: "行の残り1マス確定",
-              reason: `${r + 1}行目で猫を置ける空きマスが (${tr + 1}, ${tc + 1}) の1つだけになったため、ここに猫が確定します。`,
+              reason: `${r + 1}行目で猫を入れられる空きマスが (${tr + 1}, ${tc + 1}) の1つだけになったため、ここに猫が確定します。`,
               focusCells: empties,
               targetCells: empties,
               applyAction: (draft) => { draft[tr][tc] = { state: STATE.CAT, tentative: false }; }
@@ -1065,7 +1127,7 @@
             const [tr, tc] = empties[0];
             return {
               badge: "列の残り1マス確定",
-              reason: `${c + 1}列目で猫を置ける空きマスが (${tr + 1}, ${tc + 1}) の1つだけになったため、ここに猫が確定します。`,
+              reason: `${c + 1}列目で猫を入れられる空きマスが (${tr + 1}, ${tc + 1}) の1つだけになったため、ここに猫が確定します。`,
               focusCells: empties,
               targetCells: empties,
               applyAction: (draft) => { draft[tr][tc] = { state: STATE.CAT, tentative: false }; }
@@ -1074,7 +1136,7 @@
         }
       }
 
-      // 3. クレーム（行または列の残存候補がすべて1つの色エリアに収まっている）
+      // 3. クレーム（行または列の候補がすべて1つの色エリアに収まっている）
       for (let r = 0; r < n; r++) {
         if (!cells[r].some(cell => cell.state === STATE.CAT)) {
           const empties = [];
@@ -1093,8 +1155,8 @@
               }
               if (targets.length > 0) {
                 return {
-                  badge: "1色ライン（エリアの占有）",
-                  reason: `${r + 1}行目の候補（青枠）がすべて同じ色エリア内に収まっています。この色エリアの猫は ${r + 1}行目に入ることが確定するため、同エリア内の別行のマス（赤枠）に × を付けます。`,
+                  badge: "行の候補が1色に集中（クレーム）",
+                  reason: `${r + 1}行目の空き候補（青枠）はすべて${areaLabel(targetA)}の中に収まっています。${areaLabel(targetA)}の猫は ${r + 1}行目に入ることが決まるため、同エリアの他の行にある空きマス（赤枠）は × です。`,
                   focusCells: empties,
                   targetCells: targets,
                   applyAction: (draft) => {
@@ -1125,8 +1187,8 @@
               }
               if (targets.length > 0) {
                 return {
-                  badge: "1色ライン（エリアの占有）",
-                  reason: `${c + 1}列目の候補（青枠）がすべて同じ色エリア内に収まっています。この色エリアの猫は ${c + 1}列目に入ることが確定するため、同エリア内の別列のマス（赤枠）に × を付けます。`,
+                  badge: "列の候補が1色に集中（クレーム）",
+                  reason: `${c + 1}列目の空き候補（青枠）はすべて${areaLabel(targetA)}の中に収まっています。${areaLabel(targetA)}の猫は ${c + 1}列目に入ることが決まるため、同エリアの他の列にある空きマス（赤枠）は × です。`,
                   focusCells: empties,
                   targetCells: targets,
                   applyAction: (draft) => {
@@ -1139,7 +1201,7 @@
         }
       }
 
-      // 4. ポインティング（エリアの残存候補がすべて1行または1列に乗っている）
+      // 4. ポインティング（色エリアの候補がすべて1行または1列に並んでいる）
       for (let a = 0; a < n; a++) {
         let hasCat = false;
         const empties = [];
@@ -1161,8 +1223,8 @@
             }
             if (targets.length > 0) {
               return {
-                badge: "ポインティング（行の占有）",
-                reason: `青枠の色エリアで猫が入る候補はすべて ${targetR + 1}行目にあります。したがって ${targetR + 1}行目の猫はこの色エリアに入ることが確定するため、同じ行の他エリアのマス（赤枠）に × を付けます。`,
+                badge: "色の候補が1行に集中（ポインティング）",
+                reason: `${areaLabel(a)}の空き候補（青枠）はすべて ${targetR + 1}行目に並んでいます。${targetR + 1}行目の猫はこの色エリアに入ることになるため、${targetR + 1}行目の他色の空きマス（赤枠）は × です。`,
                 focusCells: empties,
                 targetCells: targets,
                 applyAction: (draft) => {
@@ -1181,8 +1243,8 @@
             }
             if (targets.length > 0) {
               return {
-                badge: "ポインティング（列の占有）",
-                reason: `青枠の色エリアで猫が入る候補はすべて ${targetC + 1}列目にあります。したがって ${targetC + 1}列目の猫はこの色エリアに入ることが確定するため、同じ列の他エリアのマス（赤枠）に × を付けます。`,
+                badge: "色の候補が1列に集中（ポインティング）",
+                reason: `${areaLabel(a)}の空き候補（青枠）はすべて ${targetC + 1}列目に並んでいます。${targetC + 1}列目の猫はこの色エリアに入ることになるため、${targetC + 1}列目の他色の空きマス（赤枠）は × です。`,
                 focusCells: empties,
                 targetCells: targets,
                 applyAction: (draft) => {
@@ -1228,9 +1290,10 @@
               if (targets.length > 0) {
                 const colNames = [];
                 for (let c = 0; c < n; c++) if ((mask >> c) & 1) colNames.push(`${c + 1}列目`);
+                const colorNames = picked.map(a => areaLabel(a)).join("・");
                 return {
                   badge: `${k}列×${k}色の閉じ込め`,
-                  reason: `青枠の ${k} 色エリアの候補が、すべて ${colNames.join("・")} の ${k} 列だけに収まっています。この ${k} 列には該当エリアの猫が入るため、それ以外の色エリアの空きマス（赤枠）に × を付けます。`,
+                  reason: `${colorNames}の ${k} 色の候補が、すべて ${colNames.join("・")} の ${k} 列だけに収まっています。この ${k} 列には該当 ${k} 色の猫が入るため、それ以外の色エリアの空きマス（赤枠）は × です。`,
                   focusCells: focus,
                   targetCells: targets,
                   applyAction: (draft) => {
@@ -1269,9 +1332,10 @@
               if (targets.length > 0) {
                 const rowNames = [];
                 for (let r = 0; r < n; r++) if ((mask >> r) & 1) rowNames.push(`${r + 1}行目`);
+                const colorNames = picked.map(a => areaLabel(a)).join("・");
                 return {
                   badge: `${k}行×${k}色の閉じ込め`,
-                  reason: `青枠の ${k} 色エリアの候補が、すべて ${rowNames.join("・")} の ${k} 行だけに収まっています。この ${k} 行には該当エリアの猫が入るため、それ以外の色エリアの空きマス（赤枠）に × を付けます。`,
+                  reason: `${colorNames}の ${k} 色の候補が、すべて ${rowNames.join("・")} の ${k} 行だけに収まっています。この ${k} 行には該当 ${k} 色の猫が入るため、それ以外の色エリアの空きマス（赤枠）は × です。`,
                   focusCells: focus,
                   targetCells: targets,
                   applyAction: (draft) => {
@@ -1296,13 +1360,13 @@
         if (rowHint) return rowHint;
       }
 
-      // 6. 複合絞り込みフォールバック
+      // 6. 行き止まり・連鎖の矛盾による消去
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
           if (!sol[r][c] && cells[r][c].state === STATE.EMPTY) {
             return {
-              badge: "複合絞り込み（候補消去）",
-              reason: `この盤面の他のエリア・行・列の配置条件を組み合わせると、(${r + 1}, ${c + 1}) には猫が入らないことが導けます。ここに × を付けます。`,
+              badge: "行き止まり読み（矛盾回避）",
+              reason: findDeadEndReasonForCell(n, cells, areas, r, c),
               focusCells: [[r, c]],
               targetCells: [[r, c]],
               applyAction: (draft) => { draft[r][c] = { state: STATE.MARK_X, tentative: false }; }
