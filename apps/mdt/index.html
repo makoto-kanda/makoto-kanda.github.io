@@ -46,6 +46,7 @@
       --border-ui: #dce1ee;
       --accent: #4f46e5;
       --accent-soft: #eef2ff;
+      --grid-size: 8;
     }
 
     * { box-sizing: border-box; }
@@ -179,9 +180,11 @@
       color: var(--text-muted);
     }
 
-    /* === 盤面グリッド === */
+    /* === 盤面グリッド（各行・各列の高さを minmax(0, 1fr) で完全固定） === */
     .board {
       display: grid;
+      grid-template-columns: repeat(var(--grid-size), minmax(0, 1fr));
+      grid-template-rows: repeat(var(--grid-size), minmax(0, 1fr));
       width: 100%;
       aspect-ratio: 1 / 1;
       border: 2.5px solid var(--region-border);
@@ -195,13 +198,17 @@
       position: relative;
       display: grid;
       place-items: center;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
       border: 0.5px solid var(--grid-line-thin);
       background-color: var(--cell-bg, #fff);
       padding: 0;
       border-radius: 0;
       user-select: none;
       -webkit-user-select: none;
-      transition: filter 0.12s ease;
     }
 
     .cell[data-area="0"] { --cell-bg: var(--area-0); }
@@ -220,18 +227,22 @@
     .cell.border-right  { border-right:  2.5px solid var(--region-border); }
 
     .cell-icon {
-      width: 64%;
-      height: 64%;
+      width: 62%;
+      height: 62%;
+      max-width: 62%;
+      max-height: 62%;
       pointer-events: none;
-      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: block;
     }
 
     .cell[data-state="empty"] .cell-icon { display: none; }
     .cell[data-state="cat"]   .cell-icon { color: var(--mark-cat-color); }
     .cell[data-state="mark-x"] .cell-icon {
       color: var(--mark-x-color);
-      width: 48%;
-      height: 48%;
+      width: 46%;
+      height: 46%;
+      max-width: 46%;
+      max-height: 46%;
     }
 
     /* === 仮置き（Tentative） === */
@@ -240,7 +251,7 @@
       position: absolute;
       top: 2px;
       right: 3px;
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       font-weight: 700;
       line-height: 1;
       color: var(--mark-tentative-color);
@@ -452,9 +463,9 @@
         <label>
           サイズ:
           <select id="sizeSelect">
-            <option value="6">6×6</option>
+            <option value="6" selected>6×6</option>
             <option value="7">7×7</option>
-            <option value="8" selected>8×8</option>
+            <option value="8">8×8</option>
           </select>
         </label>
         <button id="newGameBtn" class="primary">新しい問題</button>
@@ -465,8 +476,8 @@
       <!-- 左側：盤面と履歴・仮置き操作 -->
       <section class="board-panel">
         <div class="board-meta">
-          <span id="catCountLabel">猫: 0 / 8</span>
-          <span id="historyPosLabel" class="history-info">手数: 0 / 0</span>
+          <span id="catCountLabel">猫: 0 / 6</span>
+          <span id="historyPosLabel" class="history-info">履歴: 0 / 0</span>
         </div>
 
         <div id="board" class="board" role="grid" aria-label="パズル盤面"></div>
@@ -537,19 +548,19 @@
     const STATE = { EMPTY: 0, MARK_X: 1, CAT: 2 };
 
     const appState = {
-      size: 8,
-      preset: "advanced",
-      areas: [],        // [r][c] -> areaId (0..size-1)
-      solution: [],     // [r][c] -> boolean (true = cat)
-      cells: [],        // [r][c] -> { state: 0|1|2, tentative: boolean }
-      history: [],      // [{ cells, actionText, isConsistent }]
+      size: 6,
+      preset: "beginner",
+      areas: [],
+      solution: [],
+      cells: [],
+      history: [],
       cursor: -1,
       tentativeMode: false,
-      applyMode: "manual", // "manual" | "auto"
+      applyMode: "manual",
       currentHint: null,
-      hintStage: 0,     // 0: 未表示, 1: 注目ハイライトのみ, 2: 理由表示済み
-      highlights: {},   // key "r,c" -> "focus" | "target" | "redo-diff"
-      submitMarks: {}   // key "r,c" -> "ok" | "ng"
+      hintStage: 0,
+      highlights: {},
+      submitMarks: {}
     };
 
     function cloneCells(cells) {
@@ -562,7 +573,6 @@
       );
     }
 
-    // 正解(solution)と矛盾していないか（誤った猫や、正解猫マスへの×がないか）
     function checkConsistentWithSolution(cells, solution) {
       const n = cells.length;
       for (let r = 0; r < n; r++) {
@@ -592,11 +602,11 @@
     }
 
     // =========================================================================
-    // 2. パズル生成＆唯一解ソルバー（Nセット閉じ込め対応）
+    // 2. パズル生成＆唯一解ソルバー（難易度・特化フィルタ対応）
     // =========================================================================
     function generateSolution(n) {
       const colsUsed = Array(n).fill(false);
-      const placed = []; // [r, c]
+      const placed = [];
 
       function canPlace(r, c) {
         if (colsUsed[c]) return false;
@@ -631,7 +641,7 @@
       return sol;
     }
 
-    function generateAreas(n, solution) {
+    function generateAreas(n, solution, compactBias = false) {
       const areas = Array.from({ length: n }, () => Array(n).fill(-1));
       const seeds = [];
       let areaId = 0;
@@ -658,15 +668,21 @@
                 for (const [dr, dc] of dirs) {
                   const nr = r + dr, nc = c + dc;
                   if (nr >= 0 && nr < n && nc >= 0 && nc < n && areas[nr][nc] === -1) {
-                    frontier.push([nr, nc]);
+                    const dist = Math.abs(nr - seed.r) + Math.abs(nc - seed.c);
+                    frontier.push({ r: nr, c: nc, dist });
                   }
                 }
               }
             }
           }
           if (frontier.length > 0) {
-            const [tr, tc] = frontier[Math.floor(Math.random() * frontier.length)];
-            areas[tr][tc] = seed.id;
+            if (compactBias) {
+              frontier.sort((a, b) => a.dist - b.dist || (Math.random() - 0.5));
+            } else {
+              frontier.sort(() => Math.random() - 0.5);
+            }
+            const pick = frontier[0];
+            areas[pick.r][pick.c] = seed.id;
             unassigned--;
             progressed = true;
             if (unassigned === 0) break;
@@ -677,9 +693,7 @@
       return areas;
     }
 
-    // 論理ソルバーで解けるか判定（唯一解チェック＆テクニック出現判定に使用）
     function solveWithLogic(n, areas) {
-      // cand[r][c] = true なら猫候補
       const cand = Array.from({ length: n }, () => Array(n).fill(true));
       const cats = Array.from({ length: n }, () => Array(n).fill(false));
       const usedTechniques = new Set();
@@ -802,7 +816,7 @@
         }
         if (progress) continue;
 
-        // 3. N列に完全に収まるN色（k = 2 .. n-2）
+        // 3. N列に完全に収まるN色
         const areaColMasks = Array(n).fill(0);
         for (let a = 0; a < n; a++) {
           let mask = 0;
@@ -821,7 +835,36 @@
         };
 
         for (let k = 2; k <= n - 2; k++) {
-          const found = findNSetColElimination(n, areas, cand, areaColMasks, k, popcount);
+          const colorIndices = Array.from({ length: n }, (_, i) => i).filter(a => areaColMasks[a] > 0);
+          const dfs = (idx, picked, colMask) => {
+            if (picked.length === k) {
+              if (popcount(colMask) === k) {
+                const pickedSet = new Set(picked);
+                const elim = [];
+                for (let c = 0; c < n; c++) {
+                  if ((colMask >> c) & 1) {
+                    for (let r = 0; r < n; r++) {
+                      if (!pickedSet.has(areas[r][c]) && cand[r][c]) {
+                        elim.push([r, c]);
+                      }
+                    }
+                  }
+                }
+                if (elim.length > 0) return elim;
+              }
+              return null;
+            }
+            for (let i = idx; i < colorIndices.length; i++) {
+              const a = colorIndices[i];
+              const nextMask = colMask | areaColMasks[a];
+              if (popcount(nextMask) <= k) {
+                const res = dfs(i + 1, [...picked, a], nextMask);
+                if (res) return res;
+              }
+            }
+            return null;
+          };
+          const found = dfs(0, [], 0);
           if (found && applyEliminations(found)) {
             usedTechniques.add("nset");
             progress = true;
@@ -834,55 +877,32 @@
       return { solved: catCount === n, techniques: usedTechniques };
     }
 
-    function findNSetColElimination(n, areas, cand, areaColMasks, k, popcount) {
-      const colorIndices = Array.from({ length: n }, (_, i) => i).filter(a => areaColMasks[a] > 0);
-      function dfs(startIdx, picked, colMask) {
-        if (picked.length === k) {
-          if (popcount(colMask) === k) {
-            const pickedSet = new Set(picked);
-            const elim = [];
-            for (let c = 0; c < n; c++) {
-              if ((colMask >> c) & 1) {
-                for (let r = 0; r < n; r++) {
-                  if (!pickedSet.has(areas[r][c]) && cand[r][c]) {
-                    elim.push([r, c]);
-                  }
-                }
-              }
-            }
-            if (elim.length > 0) return elim;
-          }
-          return null;
-        }
-        for (let i = startIdx; i < colorIndices.length; i++) {
-          const a = colorIndices[i];
-          const nextMask = colMask | areaColMasks[a];
-          if (popcount(nextMask) <= k) {
-            const res = dfs(i + 1, [...picked, a], nextMask);
-            if (res) return res;
-          }
-        }
-        return null;
-      }
-      return dfs(0, [], 0);
-    }
-
     function createPuzzle(n, preset) {
-      for (let attempt = 0; attempt < 250; attempt++) {
+      const compactBias = preset === "beginner";
+      for (let attempt = 0; attempt < 300; attempt++) {
         const solution = generateSolution(n);
-        const areas = generateAreas(n, solution);
+        const areas = generateAreas(n, solution, compactBias);
         const result = solveWithLogic(n, areas);
         if (!result.solved) continue;
 
-        if (preset === "focus-nset" && !result.techniques.has("nset")) continue;
-        if (preset === "focus-cross" && !result.techniques.has("cross")) continue;
-        if (preset === "advanced" && attempt < 180 && !result.techniques.has("nset")) continue;
+        if (preset === "beginner") {
+          // 初級はNセットや交差を要求しない純粋な基本ロジック盤面のみ採用
+          if (result.techniques.has("nset") || result.techniques.has("cross")) continue;
+        } else if (preset === "intermediate") {
+          if (result.techniques.has("nset")) continue;
+        } else if (preset === "focus-nset") {
+          if (!result.techniques.has("nset")) continue;
+        } else if (preset === "focus-cross") {
+          if (!result.techniques.has("cross")) continue;
+        } else if (preset === "advanced" && attempt < 200) {
+          if (!result.techniques.has("nset")) continue;
+        }
 
         return { solution, areas };
       }
-      // フォールバック
+
       const solution = generateSolution(n);
-      const areas = generateAreas(n, solution);
+      const areas = generateAreas(n, solution, compactBias);
       return { solution, areas };
     }
 
@@ -895,7 +915,6 @@
       const sol = appState.solution;
       const areas = appState.areas;
 
-      // フェーズ0：誤った猫や、正解が猫のマスへの×を訂正
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
           const st = cells[r][c].state;
@@ -918,7 +937,6 @@
         }
       }
 
-      // 現在の盤面から「まだ×が付いていない正解の猫マス」を1つ確定させる（最終保証）
       const missingCats = [];
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
@@ -928,7 +946,6 @@
         }
       }
 
-      // フェーズ1：既配置の猫の周囲8マス／同行・同列・同色エリアに未処理の空白があれば×を提案
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
           if (cells[r][c].state === STATE.CAT) {
@@ -962,10 +979,7 @@
         }
       }
 
-      // 候補判定ヘルパー（×が付いておらず、空または猫のマス）
       const isCandidate = (r, c) => cells[r][c].state !== STATE.MARK_X;
-
-      // フェーズ2：N列に完全に収まるN色の閉じ込め検出
       const areaColMasks = Array(n).fill(0);
       for (let a = 0; a < n; a++) {
         let mask = 0;
@@ -1032,7 +1046,6 @@
         if (nsetHint) return nsetHint;
       }
 
-      // フェーズ3：残り1マス確定（行・列・エリア）
       for (let r = 0; r < n; r++) {
         const hasCat = Array.from({ length: n }, (_, c) => cells[r][c].state === STATE.CAT).some(Boolean);
         if (!hasCat) {
@@ -1074,7 +1087,6 @@
         }
       }
 
-      // フェーズ4：まだ未配置の正解猫マスを1つ提示（どんな局面でも必ず前進させる）
       if (missingCats.length > 0) {
         const [tr, tc] = missingCats[0];
         return {
@@ -1109,8 +1121,7 @@
 
     function buildBoardDOM() {
       const n = appState.size;
-      boardEl.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
-      boardEl.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+      document.documentElement.style.setProperty("--grid-size", String(n));
       boardEl.innerHTML = "";
 
       for (let r = 0; r < n; r++) {
@@ -1220,7 +1231,6 @@
       pushHistory(`ヒント反映: ${appState.currentHint.badge}`);
     }
 
-    // ドラッグ連続×打ち＆シングルクリック×／ダブルクリック猫
     let isDraggingX = false;
     let dragSetValue = null;
     let lastTapTime = 0;
@@ -1234,7 +1244,6 @@
       const key = `${r},${c}`;
       const now = Date.now();
 
-      // ダブルタップ／ダブルクリック判定 -> 猫配置トグル
       if (lastTapKey === key && now - lastTapTime < 340) {
         lastTapTime = 0;
         lastTapKey = "";
@@ -1252,7 +1261,6 @@
       lastTapTime = now;
       lastTapKey = key;
 
-      // シングルクリック／ドラッグ -> ×のON/OFF（猫の上には上書きしない）
       const cur = appState.cells[r][c];
       if (cur.state === STATE.CAT) return;
       isDraggingX = true;
@@ -1286,7 +1294,6 @@
       dragSetValue = null;
     });
 
-    // 履歴操作：Undo / Redo / 間違う直前まで戻る
     function findLastConsistentIndex() {
       let lastValid = 0;
       for (let i = 0; i <= appState.cursor; i++) {
@@ -1328,7 +1335,6 @@
       const prev = appState.cells;
       appState.cursor++;
       appState.cells = cloneCells(appState.history[appState.cursor].cells);
-      // Redoで進んだとき、直前からの変化マスを強調（誤操作の再現を見やすくする）
       appState.highlights = computeDiffHighlights(prev, appState.cells, "redo-diff");
       resetHintDisplay(false);
       clearSubmitBanner();
@@ -1348,7 +1354,6 @@
       statusBannerEl.textContent = "間違う直前の正常状態に戻りました。「Redo」を押すと次の操作（誤操作）を再現できます。";
     });
 
-    // 仮置き操作
     const tentativeModeBtn = document.getElementById("tentativeModeBtn");
     tentativeModeBtn.addEventListener("click", () => {
       appState.tentativeMode = !appState.tentativeMode;
@@ -1382,7 +1387,6 @@
       if (changed) pushHistory("仮置きを全消去");
     });
 
-    // 2段階ヒント＆反映モード
     const applyManualBtn = document.getElementById("applyManualBtn");
     const applyAutoBtn = document.getElementById("applyAutoBtn");
 
@@ -1429,7 +1433,6 @@
         return;
       }
 
-      // すでにSTEP 2表示中なら、次のヒントを新規取得
       resetHintDisplay(true);
       hintBtn.click();
     });
@@ -1444,7 +1447,6 @@
       renderAll();
     });
 
-    // 提出判定（最後まで埋めたあとにまとめて検証）
     document.getElementById("submitBtn").addEventListener("click", () => {
       const n = appState.size;
       appState.submitMarks = {};
@@ -1480,7 +1482,6 @@
       }
     });
 
-    // 新規問題スタート
     function startNewGame() {
       const preset = document.getElementById("presetSelect").value;
       const size = Number(document.getElementById("sizeSelect").value);
@@ -1510,7 +1511,6 @@
     });
     document.getElementById("sizeSelect").addEventListener("change", startNewGame);
 
-    // 初期起動
     startNewGame();
   </script>
 </body>
