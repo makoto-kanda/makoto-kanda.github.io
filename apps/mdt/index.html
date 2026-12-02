@@ -23,7 +23,7 @@
 
       /* === アイコン・マーク色 === */
       --mark-cat-color: #26293a;
-      --mark-x-color: #5c637a;
+      --mark-x-color: #555c75;
       --mark-tentative-color: #5b647a;
       --mark-tentative-opacity: 0.56;
 
@@ -220,11 +220,12 @@
     .cell.border-left   { border-left:   2.5px solid var(--region-border); }
     .cell.border-right  { border-right:  2.5px solid var(--region-border); }
 
+    /* 猫と×を大きめに描画 */
     .cell-icon {
-      width: 62%;
-      height: 62%;
-      max-width: 62%;
-      max-height: 62%;
+      width: 78%;
+      height: 78%;
+      max-width: 78%;
+      max-height: 78%;
       pointer-events: none;
       display: block;
     }
@@ -233,10 +234,10 @@
     .cell[data-state="cat"]   .cell-icon { color: var(--mark-cat-color); }
     .cell[data-state="mark-x"] .cell-icon {
       color: var(--mark-x-color);
-      width: 46%;
-      height: 46%;
-      max-width: 46%;
-      max-height: 46%;
+      width: 62%;
+      height: 62%;
+      max-width: 62%;
+      max-height: 62%;
     }
 
     .tentative-badge {
@@ -244,7 +245,7 @@
       position: absolute;
       top: 2px;
       right: 3px;
-      font-size: 0.62rem;
+      font-size: 0.65rem;
       font-weight: 700;
       line-height: 1;
       color: var(--mark-tentative-color);
@@ -421,14 +422,14 @@
   <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;">
     <defs>
       <symbol id="icon-cat" viewBox="0 0 24 24">
-        <path d="M5 10V4l4 3h6l4-3v6c1.5 1.5 2 3.5 2 5.5 0 3.5-4 6.5-9 6.5s-9-3-9-6.5c0-2 .5-4 2-5.5z"
+        <path d="M4.2 10.5V3.5l4.4 3.3h6.8l4.4-3.3v7c1.6 1.6 2.2 3.7 2.2 5.9 0 3.9-4.5 7.1-10 7.1s-10-3.2-10-7.1c0-2.2.6-4.3 2.2-5.9z"
               fill="currentColor"/>
-        <circle cx="9.5" cy="14" r="1.3" fill="#fff"/>
-        <circle cx="14.5" cy="14" r="1.3" fill="#fff"/>
+        <circle cx="9.2" cy="14.2" r="1.45" fill="#fff"/>
+        <circle cx="14.8" cy="14.2" r="1.45" fill="#fff"/>
       </symbol>
       <symbol id="icon-mark-x" viewBox="0 0 24 24">
-        <path d="M7 7l10 10M17 7L7 17"
-              stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M5.5 5.5l13 13M18.5 5.5l-13 13"
+              stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
       </symbol>
     </defs>
   </svg>
@@ -443,7 +444,7 @@
         <label>
           出題:
           <select id="presetSelect">
-            <option value="beginner" selected>初級（基本ルールのみ）</option>
+            <option value="beginner" selected>初級（基本ルールのみで完走）</option>
             <option value="intermediate">中級（行・列×色の交差）</option>
             <option value="advanced">上級（N行/列×N色閉じ込め重視）</option>
             <option value="focus-nset">特化：N行/列×N色閉じ込め</option>
@@ -583,34 +584,28 @@
     }
 
     // =========================================================================
-    // 唯一解カウンター（色領域とルールだけから解の個数を数える・上限2で打ち切り）
+    // 唯一解カウンター（行ごとに猫1匹を配置し、行・列・色エリア・周囲8マスを検証）
     // =========================================================================
     function countSolutions(n, areas, limit = 2) {
-      // 各エリアに属するセル一覧
-      const areaCells = Array.from({ length: n }, () => []);
-      for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n; c++) {
-          areaCells[areas[r][c]].push([r, c]);
-        }
-      }
-
-      const rowUsed = Array(n).fill(false);
       const colUsed = Array(n).fill(false);
+      const areaUsed = Array(n).fill(false);
       const placed = []; // [r, c]
       let foundCount = 0;
       let uniqueSolution = null;
 
       function isValidCat(r, c) {
-        if (rowUsed[r] || colUsed[c]) return false;
+        if (colUsed[c]) return false;
+        const a = areas[r][c];
+        if (areaUsed[a]) return false;
         for (const [pr, pc] of placed) {
           if (Math.abs(pr - r) <= 1 && Math.abs(pc - c) <= 1) return false;
         }
         return true;
       }
 
-      function dfs(areaIdx) {
+      function dfs(row) {
         if (foundCount >= limit) return;
-        if (areaIdx === n) {
+        if (row === n) {
           foundCount++;
           if (foundCount === 1) {
             uniqueSolution = Array.from({ length: n }, () => Array(n).fill(false));
@@ -619,17 +614,18 @@
           return;
         }
 
-        for (const [r, c] of areaCells[areaIdx]) {
-          if (isValidCat(r, c)) {
-            rowUsed[r] = true;
-            colUsed[c] = true;
-            placed.push([r, c]);
+        for (let col = 0; col < n; col++) {
+          if (isValidCat(row, col)) {
+            const a = areas[row][col];
+            colUsed[col] = true;
+            areaUsed[a] = true;
+            placed.push([row, col]);
 
-            dfs(areaIdx + 1);
+            dfs(row + 1);
 
             placed.pop();
-            colUsed[c] = false;
-            rowUsed[r] = false;
+            areaUsed[a] = false;
+            colUsed[col] = false;
 
             if (foundCount >= limit) return;
           }
@@ -641,7 +637,7 @@
     }
 
     // =========================================================================
-    // パズル生成＆論理ソルバー
+    // パズル生成＆論理ソルバー（初級完走チェック対応）
     // =========================================================================
     function generateSolution(n) {
       const colsUsed = Array(n).fill(false);
@@ -752,24 +748,7 @@
       return areas;
     }
 
-    function hasEasyInitialHook(n, areas) {
-      const areaCounts = Array(n).fill(0);
-      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) areaCounts[areas[r][c]]++;
-      if (areaCounts.some(cnt => cnt === 1)) return true;
-
-      for (let r = 0; r < n; r++) {
-        const set = new Set(areas[r]);
-        if (set.size === 1 && areaCounts[[...set][0]] > n) return true;
-      }
-      for (let c = 0; c < n; c++) {
-        const set = new Set();
-        for (let r = 0; r < n; r++) set.add(areas[r][c]);
-        if (set.size === 1 && areaCounts[[...set][0]] > n) return true;
-      }
-      return false;
-    }
-
-    function solveWithLogic(n, areas) {
+    function solveWithLogic(n, areas, allowCross = true, allowNSet = true) {
       const cand = Array.from({ length: n }, () => Array(n).fill(true));
       const cats = Array.from({ length: n }, () => Array(n).fill(false));
       const usedTechniques = new Set();
@@ -805,7 +784,22 @@
       while (progress) {
         progress = false;
 
-        // 1. 残り1マス確定（行・列・エリア）
+        // 1. 残り1マス確定（エリア → 行 → 列）
+        for (let a = 0; a < n; a++) {
+          let hasCat = false;
+          const rem = [];
+          for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+              if (areas[r][c] === a) {
+                if (cats[r][c]) hasCat = true;
+                if (cand[r][c]) rem.push([r, c]);
+              }
+            }
+          }
+          if (!hasCat && rem.length === 1) { placeCat(rem[0][0], rem[0][1]); usedTechniques.add("basic"); progress = true; }
+        }
+        if (progress) continue;
+
         for (let r = 0; r < n; r++) {
           if (!cats[r].some(Boolean)) {
             const rem = [];
@@ -824,20 +818,7 @@
         }
         if (progress) continue;
 
-        for (let a = 0; a < n; a++) {
-          let hasCat = false;
-          const rem = [];
-          for (let r = 0; r < n; r++) {
-            for (let c = 0; c < n; c++) {
-              if (areas[r][c] === a) {
-                if (cats[r][c]) hasCat = true;
-                if (cand[r][c]) rem.push([r, c]);
-              }
-            }
-          }
-          if (!hasCat && rem.length === 1) { placeCat(rem[0][0], rem[0][1]); usedTechniques.add("basic"); progress = true; }
-        }
-        if (progress) continue;
+        if (!allowCross) continue;
 
         // 2. ポインティング・クレーム（行/列と色の交差）
         for (let a = 0; a < n; a++) {
@@ -903,6 +884,8 @@
           }
         }
         if (progress) continue;
+
+        if (!allowNSet) continue;
 
         // 3. N行×N色・N列×N色の閉じ込め
         const popcount = (x) => { let cnt = 0; while (x) { cnt += x & 1; x >>= 1; } return cnt; };
@@ -979,23 +962,27 @@
 
     function createPuzzle(n, preset) {
       const beginnerBias = preset === "beginner";
-      const maxAttempts = n >= 8 ? 400 : 800;
+      const maxAttempts = n >= 8 ? 600 : 1200;
 
       for (let attempt = 0; attempt < maxAttempts; attempt++) {
         const seedSol = generateSolution(n);
         const areas = generateAreas(n, seedSol, beginnerBias);
 
-        // 唯一解チェック（解の個数がちょうど1のものだけ採用）
+        // 唯一解チェック
         const uniq = countSolutions(n, areas, 2);
         if (uniq.count !== 1) continue;
 
-        const logicResult = solveWithLogic(n, areas);
+        if (preset === "beginner") {
+          // 初級は「基本ルールのみ」で最後まで完走できる盤面だけを厳密採用
+          const basicOnly = solveWithLogic(n, areas, false, false);
+          if (!basicOnly.solved) continue;
+          return { solution: uniq.solution, areas };
+        }
+
+        const logicResult = solveWithLogic(n, areas, true, true);
         if (!logicResult.solved) continue;
 
-        if (preset === "beginner") {
-          if (!hasEasyInitialHook(n, areas)) continue;
-          if (logicResult.techniques.has("nset")) continue;
-        } else if (preset === "intermediate") {
+        if (preset === "intermediate") {
           if (logicResult.techniques.has("nset")) continue;
         } else if (preset === "focus-nset") {
           if (!logicResult.techniques.has("nset")) continue;
@@ -1008,14 +995,24 @@
         return { solution: uniq.solution, areas };
       }
 
-      // 条件を緩めた唯一解フォールバック（複数解は絶対に採用しない）
-      for (let attempt = 0; attempt < 1000; attempt++) {
+      // 初級で万一上限に達した場合でも、基本ルール完走を最優先で再探索
+      if (preset === "beginner") {
+        for (let attempt = 0; attempt < 2000; attempt++) {
+          const seedSol = generateSolution(n);
+          const areas = generateAreas(n, seedSol, true);
+          const uniq = countSolutions(n, areas, 2);
+          if (uniq.count !== 1) continue;
+          const basicOnly = solveWithLogic(n, areas, false, false);
+          if (basicOnly.solved) return { solution: uniq.solution, areas };
+        }
+      }
+
+      // 唯一解だけは必ず守るフォールバック
+      for (let attempt = 0; attempt < 1500; attempt++) {
         const seedSol = generateSolution(n);
         const areas = generateAreas(n, seedSol, beginnerBias);
         const uniq = countSolutions(n, areas, 2);
-        if (uniq.count === 1) {
-          return { solution: uniq.solution, areas };
-        }
+        if (uniq.count === 1) return { solution: uniq.solution, areas };
       }
 
       const fallbackSol = generateSolution(n);
@@ -1024,13 +1021,14 @@
     }
 
     // =========================================================================
-    // 論理ヒントエンジン（逃げ道文面なし・成立した論理手筋のみを言語化）
+    // 論理ヒントエンジン（初級プリセット時は基本ルールのみを提示）
     // =========================================================================
     function computeNextHint() {
       const n = appState.size;
       const cells = appState.cells;
       const sol = appState.solution;
       const areas = appState.areas;
+      const isBeginner = appState.preset === "beginner";
 
       // 0. 矛盾の訂正
       for (let r = 0; r < n; r++) {
@@ -1142,6 +1140,16 @@
             };
           }
         }
+      }
+
+      if (isBeginner) {
+        return {
+          badge: "初級ルール完了／手待ち",
+          reason: "現在の盤面では基本ルールだけで追加できる手がありません。「新しい問題」を押すか、中級以上の出題に切り替えてみてください。",
+          focusCells: [],
+          targetCells: [],
+          applyAction: null
+        };
       }
 
       // 3. クレーム（行または列の候補がすべて1つの色エリアに収まっている）
@@ -1368,7 +1376,6 @@
         if (rowHint) return rowHint;
       }
 
-      // 逃げ道文面は使わず、現在のルールセットで直接導ける手筋がない場合はその旨を明示
       return {
         badge: "直接の定石なし（仮置き・思考の整理）",
         reason: "現在の盤面では、単一の確定・交差・閉じ込めルールだけでは次の1マスを直接特定できません。仮置きモードを使って候補を試すか、印を見直してみてください。",
