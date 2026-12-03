@@ -1,12 +1,12 @@
 ﻿GOLD GYM STATISTICS
-As of 2026-12-02 20:09 PST
-UTC: 2026-12-03 04:09 UTC
+As of 2026-12-02 20:13 PST
+UTC: 2026-12-03 04:13 UTC
 
 OVERVIEW
-Total Gold Gyms: 2,478
-With valid coordinates: 2,478
+Total Gold Gyms: 2,479
+With valid coordinates: 2,479
 Without coordinates: 0
-With elevation: 2,478
+With elevation: 2,479
 Without elevation: 0
 
 GOLD GYMS BY LOCATION
@@ -26,7 +26,7 @@ Burlingame, California, United States: 67
 San Jose, California, United States: 58
 Stanford, California, United States: 58
 Half Moon Bay, California, United States: 57
-Los Altos, California, United States: 53
+Los Altos, California, United States: 54
 San Bruno, California, United States: 53
 Cupertino, California, United States: 49
 Woodside, California, United States: 42
@@ -63,9 +63,9 @@ East: 地蔵 — Hachioji, Tokyo, Japan (35.652986, 139.314371)
 West: Storyteller Statue — Honolulu, Hawaii, United States (21.282206, -157.830788)
 
 CENTROID
-Arithmetic mean: 37.442086, -119.723286
+Arithmetic mean: 37.442057, -119.724242
 Closest Gym: River Oaks Park East Entrance — San Jose, California, United States
-Distance: 194.858 km
+Distance: 194.774 km
 
 FARTHEST PAIR
 Distance: 10370.059 km
@@ -78,14 +78,14 @@ Maximum: 694.4 m
 Mean: 40.8 m
 Median: 15.3 m
 Distribution bands:
-Below 20 m: 1,399 Gym(s) (56.5%)
+Below 20 m: 1,399 Gym(s) (56.4%)
 20 to below 50 m: 521 Gym(s) (21.0%)
-50 to below 100 m: 255 Gym(s) (10.3%)
+50 to below 100 m: 256 Gym(s) (10.3%)
 100 to below 200 m: 236 Gym(s) (9.5%)
 200 to below 500 m: 53 Gym(s) (2.1%)
 500 m and above: 14 Gym(s) (0.6%)
 
 KML EXPORT
-Individual Gym pins: 2,478
-Populated S2 Level 14 cells: 1,557
-Gyms represented in heatmap: 2,478
+Individual Gym pins: 2,479
+Populated S2 Level 14 cells: 1,558
+Gyms represented in heatmap: 2,479
