@@ -1,15 +1,15 @@
 # Gold Gym Statistics
 
-*As of 2026-12-02 20:13 PST · 2026-12-03 04:13 UTC*
+*As of 2026-12-03 11:26 PST · 2026-12-03 19:26 UTC*
 
 ## Overview
 
 | Metric | Count |
 |:--|--:|
-| Total Gold Gyms | **2,479** |
-| With valid coordinates | 2,479 |
+| Total Gold Gyms | **2,481** |
+| With valid coordinates | 2,481 |
 | Without coordinates | 0 |
-| With elevation | 2,479 |
+| With elevation | 2,481 |
 | Without elevation | 0 |
 
 ## Gold Gyms by Location
@@ -18,10 +18,10 @@
 |:--|--:|
 | Redwood City, California, United States | 237 |
 | Palo Alto, California, United States | 219 |
-| Sunnyvale, California, United States | 217 |
+| Sunnyvale, California, United States | 218 |
 | Mountain View, California, United States | 202 |
 | San Mateo, California, United States | 169 |
-| Santa Clara, California, United States | 144 |
+| Santa Clara, California, United States | 145 |
 | Menlo Park, California, United States | 138 |
 | Belmont, California, United States | 93 |
 | San Carlos, California, United States | 93 |
@@ -73,9 +73,9 @@
 
 ## Centroid
 
-- **Arithmetic centroid:** 37.442057, -119.724242
+- **Arithmetic centroid:** 37.441987, -119.726054
 - **Closest Gym:** River Oaks Park East Entrance (San Jose, California, United States)
-- **Distance from centroid:** 194.774 km
+- **Distance from centroid:** 194.614 km
 
 ## Farthest Pair
 
@@ -93,14 +93,14 @@
 | Minimum | 0.0 m |
 | Maximum | 694.4 m |
 | Mean | 40.8 m |
-| Median | 15.3 m |
+| Median | 15.4 m |
 
 ### Elevation Distribution
 
 | Elevation range | Gyms | Share |
 |:--|--:|--:|
-| Below 20 m | 1,399 | 56.4% |
-| 20 to below 50 m | 521 | 21.0% |
+| Below 20 m | 1,400 | 56.4% |
+| 20 to below 50 m | 522 | 21.0% |
 | 50 to below 100 m | 256 | 10.3% |
 | 100 to below 200 m | 236 | 9.5% |
 | 200 to below 500 m | 53 | 2.1% |
@@ -110,6 +110,6 @@
 
 | Layer / Metric | Result |
 |:--|--:|
-| Individual Gym pins | 2,479 |
-| Populated S2 Level 14 cells | 1,558 |
-| Gyms represented in heatmap | 2,479 |
+| Individual Gym pins | 2,481 |
+| Populated S2 Level 14 cells | 1,559 |
+| Gyms represented in heatmap | 2,481 |
