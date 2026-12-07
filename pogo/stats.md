@@ -1,15 +1,15 @@
 # Gold Gym Statistics
 
-*As of 2026-12-03 11:26 PST · 2026-12-03 19:26 UTC*
+*As of 2026-12-06 23:31 PST · 2026-12-07 07:31 UTC*
 
 ## Overview
 
 | Metric | Count |
 |:--|--:|
-| Total Gold Gyms | **2,481** |
-| With valid coordinates | 2,481 |
+| Total Gold Gyms | **2,482** |
+| With valid coordinates | 2,482 |
 | Without coordinates | 0 |
-| With elevation | 2,481 |
+| With elevation | 2,482 |
 | Without elevation | 0 |
 
 ## Gold Gyms by Location
@@ -34,7 +34,7 @@
 | Half Moon Bay, California, United States | 57 |
 | Los Altos, California, United States | 54 |
 | San Bruno, California, United States | 53 |
-| Cupertino, California, United States | 49 |
+| Cupertino, California, United States | 50 |
 | Woodside, California, United States | 42 |
 | Portola Valley, California, United States | 40 |
 | East Palo Alto, California, United States | 32 |
@@ -73,9 +73,9 @@
 
 ## Centroid
 
-- **Arithmetic centroid:** 37.441987, -119.726054
+- **Arithmetic centroid:** 37.441944, -119.726979
 - **Closest Gym:** River Oaks Park East Entrance (San Jose, California, United States)
-- **Distance from centroid:** 194.614 km
+- **Distance from centroid:** 194.532 km
 
 ## Farthest Pair
 
@@ -101,7 +101,7 @@
 |:--|--:|--:|
 | Below 20 m | 1,400 | 56.4% |
 | 20 to below 50 m | 522 | 21.0% |
-| 50 to below 100 m | 256 | 10.3% |
+| 50 to below 100 m | 257 | 10.4% |
 | 100 to below 200 m | 236 | 9.5% |
 | 200 to below 500 m | 53 | 2.1% |
 | 500 m and above | 14 | 0.6% |
@@ -110,6 +110,6 @@
 
 | Layer / Metric | Result |
 |:--|--:|
-| Individual Gym pins | 2,481 |
-| Populated S2 Level 14 cells | 1,559 |
-| Gyms represented in heatmap | 2,481 |
+| Individual Gym pins | 2,482 |
+| Populated S2 Level 14 cells | 1,560 |
+| Gyms represented in heatmap | 2,482 |
