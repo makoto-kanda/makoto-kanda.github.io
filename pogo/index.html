@@ -1,95 +1,73 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Makoto Kanda | Portfolio</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A personal geographic overview of Gold Gyms collected in Pokémon GO.">
+<title>Pokémon GO Gym Explorer | Makoto Kanda</title>
+<style>
+:root { color-scheme:dark; --bg:#101820; --panel:#17232e; --ink:#edf3f8; --muted:#aab8c5; --line:#2b3b49; --accent:#e7b64b; }
+* { box-sizing:border-box }
+body { margin:0; background:radial-gradient(ellipse at top left,#1c3040 0,#101820 55%); color:var(--ink); font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
+.wrap { max-width:960px; margin:0 auto; padding:64px 24px 40px }
+a { color:var(--accent); text-decoration:none }
+a:hover { text-decoration:underline }
+.eyebrow { color:var(--accent); font:500 12px/1.5 "JetBrains Mono",monospace; letter-spacing:2px; text-transform:uppercase }
+h1 { margin:12px 0 0; font-size:clamp(42px,8vw,68px); line-height:1.02; letter-spacing:-2.5px }
+.subtitle { margin:15px 0 0; color:var(--accent); font:14px "JetBrains Mono",monospace }
+.intro { max-width:700px; margin:26px 0 38px; color:var(--muted); font-size:17px }
+.metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:42px }
+.metric,.resource { border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb,var(--panel) 92%,transparent); }
+.metric { padding:20px 22px }
+.value { font-size:clamp(30px,5vw,42px); font-weight:750; letter-spacing:-1.5px }
+.label { color:var(--muted); font:11px "JetBrains Mono",monospace; letter-spacing:1px; margin-top:4px }
+h2 { color:var(--muted); font:500 12px "JetBrains Mono",monospace; letter-spacing:2px; text-transform:uppercase; margin:0 0 16px }
+.resources { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.resource { padding:25px; min-height:245px; display:flex; flex-direction:column; transition:border-color .2s,transform .2s }
+.resource:hover { border-color:var(--accent); transform:translateY(-3px) }
+.kind { color:var(--accent); font:11px "JetBrains Mono",monospace; letter-spacing:1px; text-transform:uppercase }
+.resource h3 { margin:18px 0 10px; font-size:21px }
+.resource p { color:var(--muted); font-size:14px; margin:0 0 24px; flex:1 }
+.action { font:500 13px "JetBrains Mono",monospace }
+.updated { margin-top:28px; color:var(--muted); font:11px "JetBrains Mono",monospace }
+footer { border-top:1px solid var(--line); margin-top:45px; padding-top:20px; color:var(--muted); font-size:12px }
+@media(max-width:620px) { .wrap { padding:42px 18px 30px } .resources { grid-template-columns:1fr } .resource { min-height:210px } }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Makoto Kanda</h1>
-            <div class="tagline">Portfolio & Works &bull; Miles Alder</div>
-        </header>
-
-        <div class="top-links">
-            <a href="resume.html" class="top-link-btn" target="_blank">Resume</a><a href="https://github.com/makoto-kanda" class="top-link-btn" target="_blank">GitHub</a><a href="https://www.linkedin.com/in/makotokanda/" class="top-link-btn" target="_blank">LinkedIn</a><a href="https://www.facebook.com/makoto.kanda" class="top-link-btn" target="_blank">Facebook</a><a href="mailto:makoto.kanda@gmail.com" class="top-link-btn" target="_blank">Email</a>
-        </div>
-
-        <section>
-            <h2>Web Apps & Digital Craft</h2>
-            <div class="cards-grid">
-                
-            <div class="card">
-                <img src="assets/img/jirocall.png" alt="Ramen Jiro Ordering Support" class="card-thumbnail" onerror="this.src='https://via.placeholder.com/400x200/1a1c18/9aa89a?text=No+Image'">
-                <div class="card-body">
-                    <h3 class="card-title">Ramen Jiro Ordering Support</h3>
-                    <p class="card-desc">An offline-ready PWA designed to demystify and assist with the notoriously unique ordering and "call" system of Ramen Jiro.</p>
-                    <div class="card-actions">
-            <a href="https://github.com/makoto-kanda/jirocall" target="_blank">GitHub &rarr;</a><a href="https://makoto-kanda.github.io/jirocall/" target="_blank">Demo &rarr;</a>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="card">
-                <img src="assets/img/pogo-iv-calc.png" alt="Pokémon GO IV & Cost Simulator" class="card-thumbnail" onerror="this.src='https://via.placeholder.com/400x200/1a1c18/9aa89a?text=No+Image'">
-                <div class="card-body">
-                    <h3 class="card-title">Pokémon GO IV & Cost Simulator</h3>
-                    <p class="card-desc">An interactive PWA built for trainers to calculate CP ceilings, IV stats, and Stardust/Candy power-up costs.</p>
-                    <div class="card-actions">
-            <a href="https://github.com/makoto-kanda/pogo-iv-calc" target="_blank">GitHub &rarr;</a><a href="https://makoto-kanda.github.io/pogo-iv-calc" target="_blank">Demo &rarr;</a>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="card">
-                <img src="https://via.placeholder.com/400x200/1a1c18/9aa89a?text=No+Preview" alt="LINE Sticker Automation Toolkit" class="card-thumbnail" onerror="this.src='https://via.placeholder.com/400x200/1a1c18/9aa89a?text=No+Image'">
-                <div class="card-body">
-                    <h3 class="card-title">LINE Sticker Automation Toolkit</h3>
-                    <p class="card-desc">A set of practical Python scripts designed to streamline batch processing, canvas padding, and format compliance for LINE Creators.</p>
-                    <div class="card-actions">
-            <a href="https://github.com/makoto-kanda/line-sticker-toolkit" target="_blank">GitHub &rarr;</a>
-                    </div>
-                </div>
-            </div>
-            
-            </div>
-        </section>
-
-        <section>
-            <h2>Creative & Media</h2>
-            <div class="cards-grid">
-                
-            <div class="card">
-                <img src="assets/img/miles.png" alt="Miles Alder (Indie Folk)" class="card-thumbnail" onerror="this.src='https://via.placeholder.com/400x200/1a1c18/9aa89a?text=No+Image'">
-                <div class="card-body">
-                    <h3 class="card-title">Miles Alder (Indie Folk)</h3>
-                    <p class="card-desc">An indie folk-pop music project exploring memory and everyday stories, distributed globally across major streaming platforms.</p>
-                    <div class="card-actions">
-            <a href="https://makoto-kanda.github.io/miles-alder-official/" target="_blank">Listen &rarr;</a>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="card">
-                <img src="assets/img/panda.png" alt="LINE Stickers" class="card-thumbnail" onerror="this.src='https://via.placeholder.com/400x200/1a1c18/9aa89a?text=No+Image'">
-                <div class="card-body">
-                    <h3 class="card-title">LINE Stickers</h3>
-                    <p class="card-desc">A growing collection of original sticker series designed for everyday messaging.</p>
-                    <div class="card-actions">
-            <a href="https://line.me/S/shop/sticker/author/6653296" target="_blank">Store &rarr;</a>
-                    </div>
-                </div>
-            </div>
-            
-            </div>
-        </section>
-
-        <footer>
-            &copy; Makoto Kanda. Built with Python & CSV.
-        </footer>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Pokémon GO · Personal Project</div>
+    <h1>Gym Explorer</h1>
+    <div class="subtitle">A Personal Gold Gym Collection</div>
+  </header>
+  <p class="intro">A personal record of Gold Gyms earned in Pokémon GO, explored through geographic data and visual analysis. This project brings together the places I've visited and the geographic patterns behind my collection.</p>
+  <section class="metrics" aria-label="Collection overview">
+    <div class="metric"><div class="value">2,482</div><div class="label">GOLD GYMS</div></div>
+    <div class="metric"><div class="value">1,560</div><div class="label">POPULATED S2 LEVEL 14 CELLS</div></div>
+  </section>
+  <section>
+    <h2>Explore the Data</h2>
+    <div class="resources">
+      <article class="resource">
+        <div class="kind">01 / Interactive Report</div>
+        <h3>Gold Gym Statistics</h3>
+        <p>Explore the geographic distribution of my Gold Gyms, including location rankings, geographic extremes, elevation analysis, and the farthest pair.</p>
+        <a class="action" href="stats.html">View Statistics →</a>
+      </article>
+      <article class="resource">
+        <div class="kind">02 / Geographic Data</div>
+        <h3>S2 Level 14 Heatmap</h3>
+        <p>Explore individual Gym locations and the S2 Level 14 heatmap on an interactive map. No download or additional software required.</p>
+        <a class="action" href="https://miguelcarrascoq.github.io/kml-kmz-viewer/?url=https%3A%2F%2Fmakoto-kanda.github.io%2Fpogo%2Fgold_gyms_s2_l14.kml" target="_blank" rel="noopener noreferrer">View Interactive Map ↗</a>
+      </article>
     </div>
+  </section>
+  <div class="updated">DATA LAST GENERATED: 2026-12-06 23:31 PST</div>
+  <footer>© Makoto Kanda · Pokémon GO Personal Project</footer>
+</div>
 </body>
 </html>
