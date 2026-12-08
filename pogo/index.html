@@ -1,73 +1,581 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A personal geographic overview of Gold Gyms collected in Pokémon GO.">
-<title>Pokémon GO Gym Explorer | Makoto Kanda</title>
-<style>
-:root { color-scheme:dark; --bg:#101820; --panel:#17232e; --ink:#edf3f8; --muted:#aab8c5; --line:#2b3b49; --accent:#e7b64b; }
-* { box-sizing:border-box }
-body { margin:0; background:radial-gradient(ellipse at top left,#1c3040 0,#101820 55%); color:var(--ink); font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
-.wrap { max-width:960px; margin:0 auto; padding:64px 24px 40px }
-a { color:var(--accent); text-decoration:none }
-a:hover { text-decoration:underline }
-.eyebrow { color:var(--accent); font:500 12px/1.5 "JetBrains Mono",monospace; letter-spacing:2px; text-transform:uppercase }
-h1 { margin:12px 0 0; font-size:clamp(42px,8vw,68px); line-height:1.02; letter-spacing:-2.5px }
-.subtitle { margin:15px 0 0; color:var(--accent); font:14px "JetBrains Mono",monospace }
-.intro { max-width:700px; margin:26px 0 38px; color:var(--muted); font-size:17px }
-.metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:42px }
-.metric,.resource { border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb,var(--panel) 92%,transparent); }
-.metric { padding:20px 22px }
-.value { font-size:clamp(30px,5vw,42px); font-weight:750; letter-spacing:-1.5px }
-.label { color:var(--muted); font:11px "JetBrains Mono",monospace; letter-spacing:1px; margin-top:4px }
-h2 { color:var(--muted); font:500 12px "JetBrains Mono",monospace; letter-spacing:2px; text-transform:uppercase; margin:0 0 16px }
-.resources { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
-.resource { padding:25px; min-height:245px; display:flex; flex-direction:column; transition:border-color .2s,transform .2s }
-.resource:hover { border-color:var(--accent); transform:translateY(-3px) }
-.kind { color:var(--accent); font:11px "JetBrains Mono",monospace; letter-spacing:1px; text-transform:uppercase }
-.resource h3 { margin:18px 0 10px; font-size:21px }
-.resource p { color:var(--muted); font-size:14px; margin:0 0 24px; flex:1 }
-.action { font:500 13px "JetBrains Mono",monospace }
-.updated { margin-top:28px; color:var(--muted); font:11px "JetBrains Mono",monospace }
-footer { border-top:1px solid var(--line); margin-top:45px; padding-top:20px; color:var(--muted); font-size:12px }
-@media(max-width:620px) { .wrap { padding:42px 18px 30px } .resources { grid-template-columns:1fr } .resource { min-height:210px } }
-</style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#151515">
+
+    <title>k6nch6n | Pokémon GO</title>
+
+    <meta name="description"
+          content="A personal Pokémon GO profile, gold gym collection, statistics, and remote trading information.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #151515;
+            --surface: #1e1e1e;
+            --surface-light: #262626;
+            --border: #333333;
+            --text: #eeeeee;
+            --muted: #a0a0a0;
+            --accent: #f0b84b;
+            --accent-soft: rgba(240, 184, 75, 0.12);
+            --green: #8bcf9b;
+            --blue: #83b9e8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Inter", sans-serif;
+            line-height: 1.7;
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            width: min(100% - 40px, 900px);
+            margin: 0 auto;
+        }
+
+        header {
+            padding: 64px 0 42px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 10px 0 4px;
+            font-size: clamp(2.5rem, 7vw, 4rem);
+            line-height: 1.1;
+            letter-spacing: -0.05em;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 1.05rem;
+        }
+
+        .quote {
+            margin: 28px 0 0;
+            padding: 16px 20px;
+            border-left: 3px solid var(--accent);
+            background: var(--accent-soft);
+            color: #e5d5b5;
+            font-size: 0.98rem;
+            font-style: italic;
+        }
+
+        .quote-author {
+            display: block;
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-style: normal;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        nav a {
+            color: var(--muted);
+        }
+
+        nav a:hover {
+            color: var(--accent);
+        }
+
+        section {
+            padding: 48px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h2 {
+            margin: 0 0 24px;
+            font-size: 1.55rem;
+            letter-spacing: -0.03em;
+        }
+
+        h3 {
+            margin: 0 0 10px;
+            font-size: 1.05rem;
+        }
+
+        p {
+            margin: 0 0 16px;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .intro {
+            max-width: 720px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin: 28px 0;
+        }
+
+        .stat-card {
+            padding: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            display: block;
+            color: var(--accent);
+            font-family: "JetBrains Mono", monospace;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            font-weight: 500;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .trade-note {
+            margin: 20px 0;
+            padding: 18px 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .trade-note strong {
+            color: var(--accent);
+        }
+
+        .trade-list {
+            padding-left: 20px;
+        }
+
+        .trade-list li {
+            margin-bottom: 12px;
+        }
+
+        .map-card {
+            margin-top: 18px;
+            padding: 22px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .map-card p {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .map-link {
+            display: inline-block;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .updated {
+            margin-top: 12px;
+            color: var(--muted);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.75rem;
+        }
+
+        .updated.error {
+            color: #d98c8c;
+        }
+
+        footer {
+            padding: 32px 0 48px;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        footer .links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding-top: 44px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            nav {
+                gap: 16px;
+            }
+
+            section {
+                padding: 38px 0;
+            }
+        }
+    </style>
 </head>
+
 <body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">Pokémon GO · Personal Project</div>
-    <h1>Gym Explorer</h1>
-    <div class="subtitle">A Personal Gold Gym Collection</div>
-  </header>
-  <p class="intro">A personal record of Gold Gyms earned in Pokémon GO, explored through geographic data and visual analysis. This project brings together the places I've visited and the geographic patterns behind my collection.</p>
-  <section class="metrics" aria-label="Collection overview">
-    <div class="metric"><div class="value">2,482</div><div class="label">GOLD GYMS</div></div>
-    <div class="metric"><div class="value">1,560</div><div class="label">POPULATED S2 LEVEL 14 CELLS</div></div>
-  </section>
-  <section>
-    <h2>Explore the Data</h2>
-    <div class="resources">
-      <article class="resource">
-        <div class="kind">01 / Interactive Report</div>
-        <h3>Gold Gym Statistics</h3>
-        <p>Explore the geographic distribution of my Gold Gyms, including location rankings, geographic extremes, elevation analysis, and the farthest pair.</p>
-        <a class="action" href="stats.html">View Statistics →</a>
-      </article>
-      <article class="resource">
-        <div class="kind">02 / Geographic Data</div>
-        <h3>S2 Level 14 Heatmap</h3>
-        <p>Explore individual Gym locations and the S2 Level 14 heatmap on an interactive map. No download or additional software required.</p>
-        <a class="action" href="https://miguelcarrascoq.github.io/kml-kmz-viewer/?url=https%3A%2F%2Fmakoto-kanda.github.io%2Fpogo%2Fgold_gyms_s2_l14.kml" target="_blank" rel="noopener noreferrer">View Interactive Map ↗</a>
-      </article>
+
+<header>
+    <div class="container">
+        <div class="eyebrow">Pokémon GO Player</div>
+
+        <h1>k6nch6n</h1>
+
+        <div class="subtitle">
+            Playing since July 2016 · Based in the San Francisco Bay Area
+        </div>
+
+        <blockquote class="quote">
+            "Gold is just a milestone. Victory is when my Pokémon returns from that gym."
+            <span class="quote-author">— k6nch6n</span>
+        </blockquote>
     </div>
-  </section>
-  <div class="updated">DATA LAST GENERATED: 2026-12-06 23:31 PST</div>
-  <footer>© Makoto Kanda · Pokémon GO Personal Project</footer>
-</div>
+</header>
+
+<nav class="container">
+    <a href="#about">About</a>
+    <a href="#trading">Remote Trading</a>
+    <a href="#gyms">Gold Gym Map &amp; Stats</a>
+</nav>
+
+<main class="container">
+
+    <!-- ABOUT -->
+
+    <section id="about">
+        <div class="eyebrow">A little about me</div>
+        <h2>About</h2>
+
+        <div class="intro">
+            <p>
+                I started playing Pokémon GO on July 9, 2016,
+                just a few days after the game launched.
+                At first, it was mostly an excuse to get outside,
+                explore new places, and walk a little more.
+            </p>
+
+            <p>
+                Almost ten years later, I'm still playing.
+                The walking habit stuck. The geocaching habit didn't.
+            </p>
+
+            <p>
+                I'm probably best described as a casual player
+                with one slightly unusual obsession:
+                collecting Gold Gyms.
+            </p>
+
+            <p>
+                I'm not particularly interested in being the strongest
+                trainer, completing every collection, or dominating PvP.
+                I simply enjoy exploring, finding new gyms,
+                and watching the number of Gold Gyms grow.
+            </p>
+
+            <p>
+                My Pokémon GO adventures are mostly around
+                Belmont, San Carlos, and Redwood Shores,
+                California, but I'm always happy to explore somewhere new.
+            </p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number">2016</span>
+                <span class="stat-label">Started playing</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-number">2,481</span>
+                <span class="stat-label">Gold Gyms</span>
+            </div>
+        </div>
+
+        <p class="muted">
+            Casual player. Unreasonably serious about Gold Gyms.
+        </p>
+    </section>
+
+
+    <!-- REMOTE TRADING -->
+
+    <section id="trading">
+        <div class="eyebrow">Let's make a fair trade</div>
+        <h2>Remote Trading</h2>
+
+        <p>
+            I'm open to remote trades and happy to discuss offers.
+            I don't maintain a fixed wishlist, so feel free to tell me
+            what you're looking for.
+        </p>
+
+        <p>
+            I prefer trades that make sense for both sides.
+            A little flexibility is welcome, but fairness matters.
+        </p>
+
+        <div class="trade-note">
+            <h3>About unregistered shiny trades</h3>
+
+            <p>
+                One thing worth mentioning: Stardust costs matter to me.
+                An unregistered shiny trade costs me
+                <strong>40,000 Stardust</strong>,
+                while a registered shiny trade costs only
+                <strong>800 Stardust</strong>.
+            </p>
+
+            <p>
+                That's a pretty big difference.
+                For an unregistered shiny, I generally expect
+                something comparable in return — ideally another
+                unregistered shiny, or something genuinely special.
+            </p>
+        </div>
+
+        <h3>My trading preferences</h3>
+
+        <ul class="trade-list">
+            <li>
+                <strong>No fixed wishlist.</strong>
+                I'm happy to consider different offers depending
+                on what you have and what you're looking for.
+            </li>
+
+            <li>
+                <strong>Fair value on both sides.</strong>
+                For unregistered shiny trades, I'd prefer
+                a comparable unregistered shiny in return.
+                A regular legendary I already have registered
+                usually isn't an equivalent offer.
+            </li>
+
+            <li>
+                <strong>Pre-evolution shinies are preferred.</strong>
+                I'd generally rather receive a shiny in its
+                unevolved form and evolve it myself.
+                That way, I can register the evolution too.
+            </li>
+
+            <li>
+                <strong>Special cases are welcome.</strong>
+                Some evolved forms with unique backgrounds
+                or regional availability can be interesting
+                exceptions.
+            </li>
+        </ul>
+
+        <p>
+            I'm not trying to turn every trade into a business deal.
+            I just think both players should feel good about the exchange.
+            Being friends doesn't mean one side has to absorb
+            all the Stardust costs. 🙂
+        </p>
+
+        <p class="muted">
+            If you have an interesting offer, feel free to reach out.
+        </p>
+    </section>
+
+
+    <!-- GOLD GYM MAP & STATS -->
+
+    <section id="gyms">
+        <div class="eyebrow">My ongoing side quest</div>
+        <h2>Gold Gym Map &amp; Stats</h2>
+
+        <p>
+            Gold Gyms are my main long-term goal in Pokémon GO.
+            I enjoy finding new gyms, exploring their surroundings,
+            and gradually turning the map gold.
+        </p>
+
+        <p>
+            Once a gym reaches Gold, I usually move on.
+            There are plenty of other gyms waiting to be explored,
+            and only so many Pokémon I can leave defending gyms.
+        </p>
+
+        <div class="map-card">
+            <h3>Gold Gym Map</h3>
+            <p>
+                A map of my Gold Gym collection,
+                along with an S2 Level 14 cell view.
+            </p>
+            <a class="map-link" href="gold_gyms_s2_l14.kml" target="_blank" rel="noopener">
+                View Gold Gym KML →
+            </a>
+            <div class="updated" id="gold-map-updated">
+                Checking update time...
+            </div>
+        </div>
+
+        <div class="map-card">
+            <h3>All Gyms Map</h3>
+            <p>
+                A broader view of the gyms I've encountered,
+                including their current status and badge progress.
+            </p>
+            <a class="map-link"
+               href="https://miguelcarrascoq.github.io/kml-kmz-viewer/?url=https%3A%2F%2Fmakoto-kanda.github.io%2Fpogo%2Fstats%2Fgmm.kmz"
+               target="_blank" rel="noopener">
+                Explore All Gyms →
+            </a>
+            <div class="updated" id="all-gyms-updated">
+                Checking update time...
+            </div>
+        </div>
+
+        <div class="map-card">
+            <h3>Gym Statistics</h3>
+            <p>
+                Numbers, charts, and a closer look at my Gold Gym collection.
+            </p>
+            <a class="map-link" href="stats.html">
+                View Gym Statistics →
+            </a>
+            <div class="updated" id="stats-updated">
+                Checking update time...
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="container">
+        <div class="links">
+            <a href="https://makoto-kanda.github.io/" target="_blank" rel="noopener">
+                Personal Portfolio
+            </a>
+            <!-- Add Discord link here if desired -->
+        </div>
+
+        <p>
+            Pokémon GO is a trademark of Niantic and its respective owners.
+            This is an unofficial personal website and is not affiliated
+            with or endorsed by Niantic.
+        </p>
+
+        <p>
+            © 2026 k6nch6n
+        </p>
+    </div>
+</footer>
+
+
+<script>
+    /*
+     * Update timestamps using HTTP Last-Modified headers.
+     * These requests retrieve headers only, not the file contents.
+     */
+
+    const updateTargets = [
+        {
+            url: "gold_gyms_s2_l14.kml",
+            elementId: "gold-map-updated",
+            label: "Map data updated"
+        },
+        {
+            url: "stats/gmm.kmz",
+            elementId: "all-gyms-updated",
+            label: "Gym data updated"
+        },
+        {
+            url: "stats.html",
+            elementId: "stats-updated",
+            label: "Statistics updated"
+        }
+    ];
+
+    async function updateTimestamp(target) {
+        const element = document.getElementById(target.elementId);
+
+        try {
+            const response = await fetch(target.url, {
+                method: "HEAD",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const lastModified = response.headers.get("Last-Modified");
+
+            if (!lastModified) {
+                throw new Error("Last-Modified header unavailable");
+            }
+
+            const date = new Date(lastModified);
+
+            element.textContent =
+                `${target.label}: ${date.toLocaleDateString(undefined, {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric"
+                })}`;
+
+        } catch (error) {
+            console.warn(`Could not get timestamp for ${target.url}`, error);
+            element.textContent = `${target.label}: Update time unavailable`;
+            element.classList.add("error");
+        }
+    }
+
+    updateTargets.forEach(updateTimestamp);
+</script>
+
 </body>
 </html>
