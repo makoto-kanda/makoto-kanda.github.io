@@ -388,8 +388,45 @@
         const nonPayrollEmps = empRecords.filter(e => !e.payroll);
         const orderedWhEmps = [...payrollEmps, ...nonPayrollEmps];
 
+        function copyCellStyle(srcCell, dstCell) {
+          if (!srcCell || !dstCell) return;
+          const styleProps = [
+            'fontFamily', 'fontSize', 'bold', 'italic', 'underline', 'strikethrough',
+            'fontColor', 'fill', 'horizontalAlignment', 'verticalAlignment',
+            'wrapText', 'textRotation', 'indent', 'numberFormat',
+            'border', 'borderTop', 'borderBottom', 'borderLeft', 'borderRight',
+            'borderColor'
+          ];
+          const patch = {};
+          for (const prop of styleProps) {
+            try {
+              const val = srcCell.style(prop);
+              if (val !== undefined && val !== null) {
+                patch[prop] = val;
+              }
+            } catch (_) {}
+          }
+          if (Object.keys(patch).length > 0) {
+            dstCell.style(patch);
+          }
+        }
+
+        function copyRowStyle(sheet, srcRowNum, dstRowNum, maxCol = 10) {
+          if (srcRowNum === dstRowNum) return;
+          try {
+            const srcHeight = sheet.row(srcRowNum).height();
+            if (srcHeight) sheet.row(dstRowNum).height(srcHeight);
+          } catch (_) {}
+          for (let c = 1; c <= maxCol; c++) {
+            copyCellStyle(sheet.cell(dstRowNum, c).constructor ? sheet.cell(srcRowNum, c) : null, sheet.cell(dstRowNum, c));
+          }
+        }
+
         orderedWhEmps.forEach((emp, idx) => {
           const r = idx + 2;
+          if (idx > 0) {
+            copyRowStyle(wsWh, 2, r, 10);
+          }
           const displayName = emp.posUser && emp.posUser.toLowerCase() !== emp.realName.toLowerCase() && !emp.realName.toLowerCase().includes(emp.posUser.toLowerCase())
             ? `${emp.realName} (${emp.posUser})`
             : emp.realName;
@@ -399,48 +436,51 @@
           const isSalaried = emp.salary !== null && emp.regular === null;
           const wage = isSalaried ? emp.salary : emp.regular;
           if (wage !== null) {
-            wsWh.cell(`B${r}`).value(wage).style('numberFormat', '$#,##0.00');
+            wsWh.cell(`B${r}`).value(wage);
           }
 
           if (emp.shifts > 0) {
             wsWh.cell(`C${r}`).value(emp.shifts);
           }
           if (emp.hours > 0) {
-            wsWh.cell(`D${r}`).value(emp.hours).style('numberFormat', '0.00');
+            wsWh.cell(`D${r}`).value(emp.hours);
           }
 
           // Cash Hour (E) left blank for manual entry; Paycheck Hour (G) takes remaining hours
           if (emp.payroll) {
-            wsWh.cell(`E${r}`).value(null).style('numberFormat', '#,##0.00');
+            wsWh.cell(`E${r}`).value(null);
             if (isSalaried) {
-              wsWh.cell(`F${r}`).formula(`IF(E${r}="",0,0)`).style('numberFormat', '$#,##0.00');
-              wsWh.cell(`G${r}`).formula(`D${r}`).style('numberFormat', '#,##0.00');
-              wsWh.cell(`H${r}`).formula(`B${r}`).style('numberFormat', '$#,##0.00');
+              wsWh.cell(`F${r}`).formula(`IF(E${r}="",0,0)`);
+              wsWh.cell(`G${r}`).formula(`D${r}`);
+              wsWh.cell(`H${r}`).formula(`B${r}`);
             } else {
-              wsWh.cell(`F${r}`).formula(`IF(E${r}="",0,B${r}*E${r})`).style('numberFormat', '$#,##0.00');
-              wsWh.cell(`G${r}`).formula(`D${r}-E${r}`).style('numberFormat', '#,##0.00');
-              wsWh.cell(`H${r}`).formula(`G${r}*B${r}`).style('numberFormat', '$#,##0.00');
+              wsWh.cell(`F${r}`).formula(`IF(E${r}="",0,B${r}*E${r})`);
+              wsWh.cell(`G${r}`).formula(`D${r}-E${r}`);
+              wsWh.cell(`H${r}`).formula(`G${r}*B${r}`);
             }
           } else {
             // Non-payroll staff: Cash Hour left blank unless entered; all hours go to Cash when Cash Hour is blank or entered
-            wsWh.cell(`E${r}`).value(null).style('numberFormat', '#,##0.00');
-            wsWh.cell(`F${r}`).formula(`IF(E${r}="",D${r}*B${r},E${r}*B${r})`).style('numberFormat', '$#,##0.00');
-            wsWh.cell(`G${r}`).value(null).style('numberFormat', '#,##0.00');
-            wsWh.cell(`H${r}`).value(null).style('numberFormat', '$#,##0.00');
+            wsWh.cell(`E${r}`).value(null);
+            wsWh.cell(`F${r}`).formula(`IF(E${r}="",D${r}*B${r},E${r}*B${r})`);
+            wsWh.cell(`G${r}`).value(null);
+            wsWh.cell(`H${r}`).value(null);
           }
 
-          wsWh.cell(`I${r}`).value(null).style('numberFormat', '$#,##0.00');
-          wsWh.cell(`J${r}`).formula(`F${r}+H${r}+I${r}`).style('numberFormat', '$#,##0.00');
+          wsWh.cell(`I${r}`).value(null);
+          wsWh.cell(`J${r}`).formula(`F${r}+H${r}+I${r}`);
         });
 
         const totalRow = orderedWhEmps.length + 2;
+        if (totalRow !== 3) {
+          copyRowStyle(wsWh, 3, totalRow, 10);
+        }
         const lastPayrollRow = payrollEmps.length > 0 ? payrollEmps.length + 1 : totalRow - 1;
-        wsWh.cell(`A${totalRow}`).value('Total').style('bold', true);
+        wsWh.cell(`A${totalRow}`).value('Total');
         if (orderedWhEmps.length > 0) {
-          wsWh.cell(`F${totalRow}`).formula(`SUM(F2:F${lastPayrollRow})`).style({ bold: true, numberFormat: '$#,##0.00' });
-          wsWh.cell(`H${totalRow}`).formula(`SUM(H2:H${lastPayrollRow})`).style({ bold: true, numberFormat: '$#,##0.00' });
-          wsWh.cell(`I${totalRow}`).formula(`SUM(I2:I${lastPayrollRow})`).style({ bold: true, numberFormat: '$#,##0.00' });
-          wsWh.cell(`J${totalRow}`).formula(`SUM(J2:J${lastPayrollRow})`).style({ bold: true, numberFormat: '$#,##0.00' });
+          wsWh.cell(`F${totalRow}`).formula(`SUM(F2:F${lastPayrollRow})`);
+          wsWh.cell(`H${totalRow}`).formula(`SUM(H2:H${lastPayrollRow})`);
+          wsWh.cell(`I${totalRow}`).formula(`SUM(I2:I${lastPayrollRow})`);
+          wsWh.cell(`J${totalRow}`).formula(`SUM(J2:J${lastPayrollRow})`);
         }
 
         // 2. Build Payroll Sheet Workbook
@@ -449,21 +489,29 @@
         const wsPr = wbPr.sheet(0);
         wsPr.name(sheetCode);
 
-        wsPr.cell('A5').value(`From: ${fromStr}`);
-        wsPr.cell('A6').value(`To: ${toStr}`);
+        // Preserve any template prefix before ":" if present (e.g., "From:" -> "From: 11/16/2026")
+        const curA5 = String(wsPr.cell('A5').value() || 'From:');
+        const curA6 = String(wsPr.cell('A6').value() || 'To:');
+        const prefixA5 = curA5.includes(':') ? curA5.split(':')[0].trim() : 'From';
+        const prefixA6 = curA6.includes(':') ? curA6.split(':')[0].trim() : 'To';
+        wsPr.cell('A5').value(`${prefixA5}: ${fromStr}`);
+        wsPr.cell('A6').value(`${prefixA6}: ${toStr}`);
 
         payrollEmps.forEach((emp, idx) => {
           const r = 12 + idx * 2;
+          if (idx > 0) {
+            copyRowStyle(wsPr, 12, r, 10);
+          }
           wsPr.cell(`A${r}`).value(emp.realName);
 
           const isSalaried = emp.salary !== null && emp.regular === null;
           if (isSalaried) {
-            wsPr.cell(`H${r}`).value(emp.salary).style('numberFormat', '"$"#,##0.00');
+            wsPr.cell(`H${r}`).value(emp.salary);
           } else {
             if (emp.regular !== null) {
               const otRate = round2(emp.regular * 1.5);
-              wsPr.cell(`C${r}`).value(emp.regular).style('numberFormat', '"$"#,##0.00');
-              wsPr.cell(`D${r}`).value(otRate).style('numberFormat', '"$"#,##0.00');
+              wsPr.cell(`C${r}`).value(emp.regular);
+              wsPr.cell(`D${r}`).value(otRate);
             }
             if (emp.hours > 0) {
               wsPr.cell(`F${r}`).value(emp.hours);
