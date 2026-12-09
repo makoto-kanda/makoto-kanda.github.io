@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Higuma Payroll &amp; Working Hours Generator</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-populate@1.21.0/browser/xlsx-populate.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --border: #dcdfe4;
+      --text: #1f2328;
+      --muted: #57606a;
+      --primary: #1f6feb;
+      --primary-hover: #1158c7;
+      --success: #1a7f37;
+      --error: #cf222e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+    }
+    p.subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .field {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+    }
+    input[type="file"], input[type="date"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fafbfc;
+      font-size: 0.94rem;
+    }
+    .hint {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    #status {
+      margin-top: 16px;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
+    .ok { color: var(--success); }
+    .err { color: var(--error); }
+    .downloads {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dl-link {
+      display: inline-block;
+      padding: 10px 14px;
+      background: #f0f6fc;
+      border: 1px solid #b6d4fe;
+      border-radius: 6px;
+      color: #0969da;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .dl-link:hover {
+      background: #ddf4ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Payroll &amp; Working Hours Generator</h1>
+    <p class="subtitle">Upload <code>employees.csv</code> and Clover POS <code>clock.csv</code> to generate Excel sheets in your browser.</p>
+
+    <div class="field">
+      <label for="empFile">1. employees.csv</label>
+      <input type="file" id="empFile" accept=".csv,text/csv" />
+    </div>
+
+    <div class="field">
+      <label for="clockFile">2. clock.csv (Clover Shifts Export)</label>
+      <input type="file" id="clockFile" accept=".csv,text/csv" />
+    </div>
+
+    <div class="field">
+      <label for="closingDate">Closing Date (yyyy-mm-dd)</label>
+      <input type="date" id="closingDate" />
+      <div class="hint">Auto-detected from clock.csv dates (15th or end of month). Adjust if needed.</div>
+    </div>
+
+    <button id="generateBtn" disabled>Generate Excel Files</button>
+
+    <div id="status"></div>
+    <div id="downloads" class="downloads"></div>
+  </div>
+
+  <script>
+    const TEMPLATE_WORKING_HOURS_URL = './template_working_hours.xlsx';
+    const TEMPLATE_PAYROLL_URL = './template_payroll_sheet.xlsx';
+
+    const empInput = document.getElementById('empFile');
+    const clockInput = document.getElementById('clockFile');
+    const closingInput = document.getElementById('closingDate');
+    const generateBtn = document.getElementById('generateBtn');
+    const statusEl = document.getElementById('status');
+    const downloadsEl = document.getElementById('downloads');
+
+    const MONTHS = {
+      Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
+      Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11
+    };
+
+    function updateButtonState() {
+      generateBtn.disabled = !(empInput.files.length > 0 && clockInput.files.length > 0);
+    }
+
+    empInput.addEventListener('change', updateButtonState);
+    clockInput.addEventListener('change', async () => {
+      updateButtonState();
+      if (clockInput.files.length > 0) {
+        try {
+          const text = await clockInput.files[0].text();
+          const shifts = parseClockCsv(text);
+          if (shifts.length > 0) {
+            const detected = inferClosingDate(shifts);
+            if (detected) closingInput.value = detected;
+          }
+        } catch (_) {}
+      }
+    });
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current);
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current);
+      return result;
+    }
+
+    function parseEmployeesCsv(text) {
+      const clean = text.replace(/^\uFEFF/, '');
+      const lines = clean.split(/\r?\n/).filter(l => l.trim() !== '');
+      if (lines.length < 2) throw new Error('employees.csv is empty or invalid.');
+      const headers = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
+      const idxPos = headers.indexOf('pos_user');
+      const idxReal = headers.indexOf('real_name');
+      const idxPay = headers.indexOf('payroll');
+      const idxReg = headers.indexOf('regular');
+      const idxSal = headers.indexOf('salary');
+      if (idxPos === -1 || idxReal === -1 || idxPay === -1) {
+        throw new Error('employees.csv must have pos_user, real_name, payroll, regular, salary columns.');
+      }
+      const employees = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i]);
+        const posUser = (cols[idxPos] || '').trim();
+        const realName = (cols[idxReal] || '').trim();
+        if (!posUser && !realName) continue;
+        const payroll = (cols[idxPay] || '').trim().toUpperCase() === 'Y';
+        const regVal = idxReg !== -1 && cols[idxReg] !== undefined && cols[idxReg].trim() !== ''
+          ? parseFloat(cols[idxReg].trim()) : null;
+        const salVal = idxSal !== -1 && cols[idxSal] !== undefined && cols[idxSal].trim() !== ''
+          ? parseFloat(cols[idxSal].trim()) : null;
+        employees.push({
+          posUser,
+          realName: realName || posUser,
+          payroll,
+          regular: Number.isFinite(regVal) ? regVal : null,
+          salary: Number.isFinite(salVal) ? salVal : null
+        });
+      }
+      return employees;
+    }
+
+    function parseClockDate(str) {
+      // Expected Clover format: "16-Nov-2026" or "2026-11-16" or "11/16/2026"
+      const s = str.trim();
+      const m1 = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+      if (m1 && MONTHS[m1[2]] !== undefined) {
+        return new Date(Number(m1[3]), MONTHS[m1[2]], Number(m1[1]));
+      }
+      const m2 = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (m2) return new Date(Number(m2[1]), Number(m2[2]) - 1, Number(m2[3]));
+      const m3 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m3) return new Date(Number(m3[3]), Number(m3[1]) - 1, Number(m3[2]));
+      return null;
+    }
+
+    function parseClockCsv(text) {
+      const clean = text.replace(/^\uFEFF/, '');
+      const lines = clean.split(/\r?\n/);
+      let headerIdx = -1;
+      for (let i = 0; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i]).map(c => c.trim());
+        if (cols.includes('Employee Name') && cols.includes('Elapsed Hours')) {
+          headerIdx = i;
+          break;
+        }
+      }
+      if (headerIdx === -1) throw new Error('Could not find SHIFTS header row in clock.csv.');
+      const headers = parseCsvLine(lines[headerIdx]).map(h => h.trim());
+      const idxName = headers.indexOf('Employee Name');
+      const idxInDate = headers.indexOf('Clock In Date');
+      const idxOutDate = headers.indexOf('Clock Out Date');
+      const idxHours = headers.indexOf('Elapsed Hours');
+
+      const shifts = [];
+      for (let i = headerIdx + 1; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) break; // Stop before OVERRIDDEN SHIFTS section
+        if (line.replace(/"/g, '') === 'OVERRIDDEN SHIFTS') break;
+        const cols = parseCsvLine(lines[i]);
+        const name = (cols[idxName] || '').trim();
+        const hrs = parseFloat((cols[idxHours] || '').trim());
+        if (!name || !Number.isFinite(hrs)) continue;
+        const inDate = idxInDate !== -1 ? parseClockDate(cols[idxInDate] || '') : null;
+        const outDate = idxOutDate !== -1 ? parseClockDate(cols[idxOutDate] || '') : null;
+        shifts.push({ name, hours: hrs, inDate, outDate });
+      }
+      return shifts;
+    }
+
+    function formatYMD(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function inferClosingDate(shifts) {
+      let maxDate = null;
+      for (const s of shifts) {
+        const d = s.outDate || s.inDate;
+        if (d && (!maxDate || d > maxDate)) maxDate = d;
+      }
+      if (!maxDate) return '';
+      const y = maxDate.getFullYear();
+      const m = maxDate.getMonth();
+      const day = maxDate.getDate();
+      if (day <= 15) {
+        return formatYMD(new Date(y, m, 15));
+      } else {
+        return formatYMD(new Date(y, m + 1, 0));
+      }
+    }
+
+    function getPeriodBounds(closingYmd) {
+      const [y, m, d] = closingYmd.split('-').map(Number);
+      const fromDay = d <= 15 ? 1 : 16;
+      const fromStr = `${m}/${fromDay}/${y}`;
+      const toStr = `${m}/${d}/${y}`;
+      const sheetCode = `${m}${String(d).padStart(2, '0')}`; // e.g., 1130 or 115
+      const yyyymmdd = `${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`;
+      return { fromStr, toStr, sheetCode, yyyymmdd };
+    }
+
+    function round2(n) {
+      return Math.round((n + Number.EPSILON) * 100) / 100;
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.textContent = `Download ${filename}`;
+      a.className = 'dl-link';
+      downloadsEl.appendChild(a);
+      a.click();
+    }
+
+    generateBtn.addEventListener('click', async () => {
+      statusEl.textContent = 'Processing...';
+      statusEl.className = '';
+      downloadsEl.innerHTML = '';
+
+      try {
+        const closingYmd = closingInput.value;
+        if (!closingYmd) throw new Error('Please select a Closing Date (yyyy-mm-dd).');
+
+        const [empText, clockText, whRes, prRes] = await Promise.all([
+          empInput.files[0].text(),
+          clockInput.files[0].text(),
+          fetch(TEMPLATE_WORKING_HOURS_URL),
+          fetch(TEMPLATE_PAYROLL_URL)
+        ]);
+
+        if (!whRes.ok) throw new Error(`Failed to load ${TEMPLATE_WORKING_HOURS_URL} (${whRes.status})`);
+        if (!prRes.ok) throw new Error(`Failed to load ${TEMPLATE_PAYROLL_URL} (${prRes.status})`);
+
+        const employees = parseEmployeesCsv(empText);
+        const shifts = parseClockCsv(clockText);
+        const { fromStr, toStr, sheetCode, yyyymmdd } = getPeriodBounds(closingYmd);
+
+        // Aggregate hours and shift counts by POS Employee Name
+        const aggByPos = new Map();
+        for (const s of shifts) {
+          const cur = aggByPos.get(s.name) || { hours: 0, shifts: 0 };
+          cur.hours = round2(cur.hours + s.hours);
+          cur.shifts += 1;
+          aggByPos.set(s.name, cur);
+        }
+
+        const matchedPos = new Set();
+        const empRecords = employees.map(emp => {
+          const stat = aggByPos.get(emp.posUser) || { hours: 0, shifts: 0 };
+          if (aggByPos.has(emp.posUser)) matchedPos.add(emp.posUser);
+          return {
+            ...emp,
+            hours: stat.hours,
+            shifts: stat.shifts
+          };
+        });
+
+        // Warn if clock.csv has users not in employees.csv
+        const unmatched = [...aggByPos.keys()].filter(k => !matchedPos.has(k));
+
+        // 1. Build Working Hours Workbook
+        const whBuf = await whRes.arrayBuffer();
+        const wbWh = await XlsxPopulate.fromDataAsync(whBuf);
+        const wsWh = wbWh.sheet(0);
+        wsWh.name(yyyymmdd);
+
+        const payrollEmps = empRecords.filter(e => e.payroll);
+        const nonPayrollEmps = empRecords.filter(e => !e.payroll);
+        const orderedWhEmps = [...payrollEmps, ...nonPayrollEmps];
+
+        orderedWhEmps.forEach((emp, idx) => {
+          const r = idx + 2;
+          const displayName = emp.posUser && emp.posUser.toLowerCase() !== emp.realName.toLowerCase() && !emp.realName.toLowerCase().includes(emp.posUser.toLowerCase())
+            ? `${emp.realName} (${emp.posUser})`
+            : emp.realName;
+
+          wsWh.cell(`A${r}`).value(displayName);
+
+          const isSalaried = emp.salary !== null && emp.regular === null;
+          const wage = isSalaried ? emp.salary : emp.regular;
+          if (wage !== null) {
+            wsWh.cell(`B${r}`).value(wage).style('numberFormat', '$#,##0.00');
+          }
+
+          if (emp.shifts > 0) {
+            wsWh.cell(`C${r}`).value(emp.shifts);
+          }
+          if (emp.hours > 0) {
+            wsWh.cell(`D${r}`).value(emp.hours).style('numberFormat', '0.00');
+          }
+
+          // Cash Hour (E) left blank for manual entry; Paycheck Hour (G) takes remaining hours
+          if (emp.payroll) {
+            wsWh.cell(`E${r}`).value(null).style('numberFormat', '#,##0.00');
+            if (isSalaried) {
+              wsWh.cell(`F${r}`).formula(`IF(E${r}="",0,0)`).style('numberFormat', '$#,##0.00');
+              wsWh.cell(`G${r}`).formula(`D${r}`).style('numberFormat', '#,##0.00');
+              wsWh.cell(`H${r}`).formula(`B${r}`).style('numberFormat', '$#,##0.00');
+            } else {
+              wsWh.cell(`F${r}`).formula(`IF(E${r}="",0,B${r}*E${r})`).style('numberFormat', '$#,##0.00');
+              wsWh.cell(`G${r}`).formula(`D${r}-E${r}`).style('numberFormat', '#,##0.00');
+              wsWh.cell(`H${r}`).formula(`G${r}*B${r}`).style('numberFormat', '$#,##0.00');
+            }
+          } else {
+            // Non-payroll staff: Cash Hour left blank unless entered; all hours go to Cash when Cash Hour is blank or entered
+            wsWh.cell(`E${r}`).value(null).style('numberFormat', '#,##0.00');
+            wsWh.cell(`F${r}`).formula(`IF(E${r}="",D${r}*B${r},E${r}*B${r})`).style('numberFormat', '$#,##0.00');
+            wsWh.cell(`G${r}`).value(null).style('numberFormat', '#,##0.00');
+            wsWh.cell(`H${r}`).value(null).style('numberFormat', '$#,##0.00');
+          }
+
+          wsWh.cell(`I${r}`).value(null).style('numberFormat', '$#,##0.00');
+          wsWh.cell(`J${r}`).formula(`F${r}+H${r}+I${r}`).style('numberFormat', '$#,##0.00');
+        });
+
+        const totalRow = orderedWhEmps.length + 2;
+        const lastPayrollRow = payrollEmps.length > 0 ? payrollEmps.length + 1 : totalRow - 1;
+        wsWh.cell(`A${totalRow}`).value('Total').style('bold', true);
+        if (orderedWhEmps.length > 0) {
+          wsWh.cell(`F${totalRow}`).formula(`SUM(F2:F${lastPayrollRow})`).style({ bold: true, numberFormat: '$#,##0.00' });
+          wsWh.cell(`H${totalRow}`).formula(`SUM(H2:H${lastPayrollRow})`).style({ bold: true, numberFormat: '$#,##0.00' });
+          wsWh.cell(`I${totalRow}`).formula(`SUM(I2:I${lastPayrollRow})`).style({ bold: true, numberFormat: '$#,##0.00' });
+          wsWh.cell(`J${totalRow}`).formula(`SUM(J2:J${lastPayrollRow})`).style({ bold: true, numberFormat: '$#,##0.00' });
+        }
+
+        // 2. Build Payroll Sheet Workbook
+        const prBuf = await prRes.arrayBuffer();
+        const wbPr = await XlsxPopulate.fromDataAsync(prBuf);
+        const wsPr = wbPr.sheet(0);
+        wsPr.name(sheetCode);
+
+        wsPr.cell('A5').value(`From: ${fromStr}`);
+        wsPr.cell('A6').value(`To: ${toStr}`);
+
+        payrollEmps.forEach((emp, idx) => {
+          const r = 12 + idx * 2;
+          wsPr.cell(`A${r}`).value(emp.realName);
+
+          const isSalaried = emp.salary !== null && emp.regular === null;
+          if (isSalaried) {
+            wsPr.cell(`H${r}`).value(emp.salary).style('numberFormat', '"$"#,##0.00');
+          } else {
+            if (emp.regular !== null) {
+              const otRate = round2(emp.regular * 1.5);
+              wsPr.cell(`C${r}`).value(emp.regular).style('numberFormat', '"$"#,##0.00');
+              wsPr.cell(`D${r}`).value(otRate).style('numberFormat', '"$"#,##0.00');
+            }
+            if (emp.hours > 0) {
+              wsPr.cell(`F${r}`).value(emp.hours);
+            }
+            wsPr.cell(`G${r}`).value(0);
+          }
+        });
+
+        const whOutBlob = await wbWh.outputAsync();
+        const prOutBlob = await wbPr.outputAsync();
+
+        triggerDownload(whOutBlob, `Working Hours ${closingYmd}.xlsx`);
+        triggerDownload(prOutBlob, `Payroll Sheet ${closingYmd}.xlsx`);
+
+        let msg = `Done! Generated files for closing date ${closingYmd}.`;
+        if (unmatched.length > 0) {
+          msg += `\nNote: POS users in clock.csv not found in employees.csv: ${unmatched.join(', ')}`;
+        }
+        statusEl.textContent = msg;
+        statusEl.className = 'ok';
+      } catch (err) {
+        statusEl.textContent = `Error: ${err.message}`;
+        statusEl.className = 'err';
+      }
+    });
+  </script>
+</body>
+</html>
