@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annual Workbook Generator</title>
+<style>
+:root{color-scheme:light;--ink:#17212b;--muted:#64748b;--line:#dbe2ea;--accent:#2457c5;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:7vh auto;padding:0 20px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 12px 36px #17212b0b}
+h1{font-size:26px;line-height:1.2;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 28px}
+label{display:block;font-weight:650;margin:0 0 8px}select{width:100%;padding:12px 14px;border:1px solid #b8c4d3;border-radius:9px;font:inherit;background:white;color:var(--ink)}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}.file{border:1px solid var(--line);border-radius:12px;padding:16px}.file strong{display:block}.file small{color:var(--muted)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}button{border:0;border-radius:9px;padding:12px 18px;font:650 15px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;background:var(--accent);color:white}button.secondary{background:#e9eef6;color:#24364d}button:disabled{opacity:.45;cursor:wait}
+.note{color:var(--muted);font-size:13px;margin:20px 0 0}.status{min-height:24px;margin-top:16px;font-size:14px;color:#17633a}
+@media(max-width:560px){.panel{padding:22px}.files{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<section class="panel">
+<h1>Annual Workbook Generator</h1>
+<p class="sub">Create annual workbooks from the two Excel template files stored beside this page.</p>
+<label for="year">Workbook year</label>
+<select id="year" aria-label="Workbook year"></select>
+<div class="files">
+  <div class="file"><strong>Sales workbook</strong><small>12 monthly sheets · daily sales and cash tracking</small></div>
+  <div class="file"><strong>Tips workbook</strong><small>12 monthly sheets · tip allocation and totals</small></div>
+</div>
+<div class="actions">
+  <button id="salesBtn" disabled>Download Sales Workbook</button>
+  <button id="tipsBtn" disabled>Download Tips Workbook</button>
+  <button id="bothBtn" class="secondary" disabled>Download Both</button>
+</div>
+<p id="status" class="status" role="status">Loading spreadsheet engine…</p>
+<p class="note">Place SALES_TEMPLATE.xlsx and TIPS_TEMPLATE.xlsx beside this HTML file. Templates are loaded locally by the browser; generated workbooks are not uploaded. Serve the folder through a web server (for example, GitHub Pages or localhost) rather than opening the HTML as file://.</p>
+</section>
+</main>
+<script>
+const TIPS_TEMPLATE_FILE = "TIPS_TEMPLATE.xlsx";
+const SALES_TEMPLATE_FILE = "SALES_TEMPLATE.xlsx";
+const MONTHS_SALES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MONTHS_TIPS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $ = id => document.getElementById(id);
+const NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+const RNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const all = (node,name) => Array.from(node.getElementsByTagNameNS("*",name));
+function xml(s){const d=new DOMParser().parseFromString(s,"application/xml");if(d.getElementsByTagName("parsererror").length)throw Error("Invalid Excel XML");return d;}
+function colNum(a){let n=0;for(const c of a.match(/^[A-Z]+/)[0])n=n*26+c.charCodeAt(0)-64;return n;}
+function colName(n){let s="";while(n){let r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;}
+function serial(y,m,d){return (Date.UTC(y,m,d)-Date.UTC(1899,11,30))/86400000;}
+function findCell(data,a){return all(data,"c").find(c=>c.getAttribute("r")===a)||null;}
+function getCell(doc,data,a){let c=findCell(data,a);if(c)return c;let rn=+a.match(/\d+$/)[0],row=all(data,"row").find(r=>+r.getAttribute("r")===rn);if(!row){row=doc.createElementNS(NS,"row");row.setAttribute("r",rn);let next=all(data,"row").find(r=>+r.getAttribute("r")>rn);data.insertBefore(row,next||null);}c=doc.createElementNS(NS,"c");c.setAttribute("r",a);let col=a.match(/^[A-Z]+/)[0],near=all(data,"c").filter(x=>x.getAttribute("r").startsWith(col));near.sort((x,y)=>Math.abs(+x.getAttribute("r").match(/\d+$/)[0]-rn)-Math.abs(+y.getAttribute("r").match(/\d+$/)[0]-rn));if(near.length&&near[0].hasAttribute("s"))c.setAttribute("s",near[0].getAttribute("s"));let after=all(row,"c").find(x=>colNum(x.getAttribute("r"))>colNum(a));row.insertBefore(c,after||null);return c;}
+function clear(c){for(const n of Array.from(c.childNodes))if(n.nodeType===1&&["f","v","is"].includes(n.localName))c.removeChild(n);c.removeAttribute("t");}
+function clearRange(data,r1,r2,c1,c2){for(const c of all(data,"c")){let a=c.getAttribute("r"),r=+a.match(/\d+$/)[0],k=colNum(a);if(r>=r1&&r<=r2&&k>=c1&&k<=c2)clear(c);}}
+function blank(data,a){let c=findCell(data,a);if(c)clear(c);}
+function num(doc,data,a,v){let c=getCell(doc,data,a);clear(c);let n=doc.createElementNS(NS,"v");n.textContent=String(v);c.appendChild(n);}
+function str(doc,data,a,v){let c=getCell(doc,data,a);clear(c);if(!v)return;c.setAttribute("t","inlineStr");let is=doc.createElementNS(NS,"is"),t=doc.createElementNS(NS,"t");t.textContent=v;if(/^\s|\s$/.test(v))t.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve");is.appendChild(t);c.appendChild(is);}
+function formula(doc,data,a,v){let c=getCell(doc,data,a);clear(c);let f=doc.createElementNS(NS,"f"),n=doc.createElementNS(NS,"v");f.textContent=v;n.textContent="";c.appendChild(f);c.appendChild(n);}
+async function paths(zip){let w=xml(await zip.file("xl/workbook.xml").async("string")),r=xml(await zip.file("xl/_rels/workbook.xml.rels").async("string")),ids=new Map();all(r,"Relationship").forEach(x=>{let t=x.getAttribute("Target").replace(/^\/+/,"");if(!t.startsWith("xl/"))t="xl/"+t.replace(/^\.?\//,"");ids.set(x.getAttribute("Id"),t);});let m=new Map();all(w,"sheet").forEach(s=>m.set(s.getAttribute("name"),ids.get(s.getAttributeNS(RNS,"id")||s.getAttribute("r:id"))));let cp=all(w,"calcPr")[0];if(!cp){cp=w.createElementNS(NS,"calcPr");w.documentElement.appendChild(cp);}cp.setAttribute("calcMode","auto");cp.setAttribute("fullCalcOnLoad","1");cp.setAttribute("forceFullCalc","1");zip.file("xl/workbook.xml",new XMLSerializer().serializeToString(w));return m;}
+async function edit(zip,path,fn){if(!path||!zip.file(path))throw Error("Worksheet missing: "+path);let d=xml(await zip.file(path).async("string")),data=all(d,"sheetData")[0];await fn(d,data);zip.file(path,new XMLSerializer().serializeToString(d));}
+const templateCache = new Map();
+async function template(filename){
+  if(!templateCache.has(filename)){
+    const promise = fetch(filename, {cache:"no-cache"}).then(async response=>{
+      if(!response.ok) throw Error("Could not load "+filename+" (HTTP "+response.status+"). Place it in the same directory as this HTML file.");
+      return response.arrayBuffer();
+    });
+    templateCache.set(filename, promise);
+  }
+  try { return await JSZip.loadAsync(await templateCache.get(filename)); }
+  catch(e) { templateCache.delete(filename); throw e; }
+}
+async function buildSales(y){let z=await template(SALES_TEMPLATE_FILE),m=await paths(z);for(let mo=0;mo<12;mo++){let days=new Date(Date.UTC(y,mo+1,0)).getUTCDate();await edit(z,m.get(MONTHS_SALES[mo]),async(d,data)=>{clearRange(data,2,1000,1,14);for(let day=1;day<=days;day++){let r=day+1;if(day===1)num(d,data,"A"+r,serial(y,mo,1));else formula(d,data,"A"+r,"A"+(r-1)+"+1");formula(d,data,"D"+r,"B"+r+"+C"+r);formula(d,data,"G"+r,"E"+r+"+F"+r);formula(d,data,"H"+r,"D"+r+"+G"+r);formula(d,data,"M"+r,"K"+r+"+L"+r);}let t=days+2;str(d,data,"A"+t,"TOTAL");for(let c=2;c<=14;c++){let x=colName(c);formula(d,data,x+t,"SUM("+x+"2:"+x+(days+1)+")");}let dim=all(d,"dimension")[0];if(dim)dim.setAttribute("ref","A1:N"+t);});}return z;}
+async function buildTips(y){let z=await template(TIPS_TEMPLATE_FILE),m=await paths(z);for(let mo=0;mo<12;mo++){let days=new Date(Date.UTC(y,mo+1,0)).getUTCDate();await edit(z,m.get(MONTHS_TIPS[mo]),async(d,data)=>{clearRange(data,1,1002,1,27);let heads=[" ","Time","CD TIP","TOTAL","House","Kitchen","","","","","","","","","Total","Diff"];heads.forEach((v,i)=>{if(v)str(d,data,colName(i+1)+"1",v);});for(let c=5;c<=14;c++)num(d,data,colName(c)+"2",1);for(let day=1;day<=days;day++){let dr=day<=15?3+(day-1)*2:34+(day-16)*2,lr=dr,er=dr+1;if(day===1)num(d,data,"A"+dr,serial(y,mo,1));else formula(d,data,"A"+dr,"A"+(day===16?31:dr-2)+"+1");str(d,data,"B"+lr,"Lunch");str(d,data,"B"+er,"Dinner");[lr,er].forEach(r=>{formula(d,data,"E"+r,"D"+r+"*$E$2");formula(d,data,"F"+r,"D"+r+"*$F$2");formula(d,data,"O"+r,"SUM(E"+r+":N"+r+")");formula(d,data,"P"+r,"O"+r+"-D"+r);});}[[33,3,32],[66,34,65]].forEach(x=>{for(let c=3;c<=17;c++){let a=colName(c);formula(d,data,a+x[0],"SUM("+a+x[1]+":"+a+x[2]+")");}});str(d,data,"B67","TOTAL");for(let c=3;c<=17;c++){let a=colName(c);formula(d,data,a+"67","SUM("+a+"33,"+a+"66)");}["G1","H1","I1","J1","K1","L1","M1","N1","Q1"].forEach(a=>blank(data,a));let dim=all(d,"dimension")[0];if(dim)dim.setAttribute("ref","A1:AA67");});}return z;}
+async function downloadWorkbook(kind){let y=Number($("year").value);$("status").textContent="Preparing "+y+" "+kind+" workbook…";try{let z=kind==="sales"?await buildSales(y):await buildTips(y),blob=await z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",compression:"DEFLATE",compressionOptions:{level:6}}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=y+" "+(kind==="sales"?"Sales":"Tips")+".xlsx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);$("status").textContent=a.download+" generated.";}catch(e){console.error(e);$("status").textContent="Generation failed: "+(e.message||e);}}
+function setReady(){["salesBtn","tipsBtn","bothBtn"].forEach(id=>$(id).disabled=false);$("status").textContent="Ready. Choose a year and download either workbook or both.";}
+function populateYearOptions(){let y=new Date().getFullYear(),s=$("year");s.replaceChildren();[[y,"Current year"],[y+1,"Next year"],[y+2,"Following year"]].forEach(x=>{let o=document.createElement("option");o.value=String(x[0]);o.textContent=x[0]+" — "+x[1];s.appendChild(o);});s.value=String(y);}
+function loadLibrary(){let s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";s.onload=setReady;s.onerror=()=>{$("status").textContent="Could not load the spreadsheet library. Check your internet connection and reload this page.";};document.head.appendChild(s);}
+populateYearOptions();
+$("salesBtn").addEventListener("click",()=>downloadWorkbook("sales"));
+$("tipsBtn").addEventListener("click",()=>downloadWorkbook("tips"));
+$("bothBtn").addEventListener("click",()=>{
+  downloadWorkbook("sales");
+  setTimeout(()=>downloadWorkbook("tips"),350);
+});
+loadLibrary();
+</script>
+</body>
+</html>
