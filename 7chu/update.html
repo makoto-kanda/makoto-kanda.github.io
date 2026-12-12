@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>八王子市立第七中学校 1989年卒業生同窓会｜登録情報更新フォーム</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #5b6472;
+      --line: #d8dee6;
+      --accent: #1e40af;
+      --accent-hover: #1d4ed8;
+      --soft: #eff6ff;
+      --ok: #065f46;
+      --ok-bg: #ecfdf5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .top-nav {
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .top-nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      line-height: 1.4;
+      margin: 0 0 8px;
+    }
+
+    .subtitle {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .notice {
+      background: var(--soft);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    .notice a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      margin: 0 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: 2px solid rgba(30, 64, 175, 0.2);
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .item-row {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fafafa;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .pub-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .pub-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button,
+    a.btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    .btn-secondary:hover {
+      background: #f3f4f6;
+    }
+
+    .output-box {
+      width: 100%;
+      min-height: 270px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .status-msg.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-msg.warn {
+      display: block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 10px 0 24px;
+    }
+
+    footer a {
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="top-nav">
+        <a href="./">← ご案内ページ（LP）へ戻る</a>
+        <a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（policy.txt）</a>
+      </div>
+      <h1>八王子市立第七中学校 1989年卒業生同窓会<br />登録情報更新フォーム</h1>
+      <p class="subtitle">現在の登録状況の確認と、連絡先・公開設定（Y: 公開 / N: 非公開）の更新用ページです。</p>
+      <div class="notice">
+        入力内容はブラウザ内で送信テキストに整形するのみで、<strong>Webサーバーやデータベースに保存されることはありません</strong>。
+        ご利用前に <a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（Ver. 1.0）</a> をご確認ください。
+      </div>
+    </div>
+
+    <form id="updateForm" novalidate>
+      <div class="card">
+        <h2>1. ご確認情報</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="memberId">会員ID（id）</label>
+            <div class="hint">案内通知に記載されたID（URLパラメータから自動入力されます）</div>
+            <input type="text" id="memberId" name="id" placeholder="例: 3M01" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="verifyCode">確認コード（code）</label>
+            <div class="hint">案内通知に記載された確認コード（URLパラメータから自動入力されます）</div>
+            <input type="text" id="verifyCode" name="code" placeholder="例: a8f39c12" autocomplete="off" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="respondentName">ご氏名（卒業時氏名・確認用）</label>
+          <input type="text" id="respondentName" name="respondent_name" placeholder="例: 山田 太郎" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. 連絡先・登録情報と公開設定（Y: 公開 / N: 非公開）</h2>
+        <p class="hint">変更がない項目はそのままで構いません。「会員への公開」を希望する項目は <strong>Y</strong>、幹事団の事務連絡のみに留める項目は <strong>N</strong> を選択してください。</p>
+
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-title">現姓・現氏名（カナ含む）</span>
+            <div class="pub-group">
+              <span>公開:</span>
+              <label><input type="radio" name="pub_last_name" value="Y" /> Y</label>
+              <label><input type="radio" name="pub_last_name" value="N" checked /> N</label>
+            </div>
+          </div>
+          <div class="grid-2">
+            <input type="text" id="lastName" name="last_name" placeholder="現在の姓・氏名" />
+            <input type="text" id="lastNameKana" name="last_name_kana" placeholder="フリガナ" />
+          </div>
+        </div>
+
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-title">現住所</span>
+            <div class="pub-group">
+              <span>公開:</span>
+              <label><input type="radio" name="pub_address" value="Y" /> Y</label>
+              <label><input type="radio" name="pub_address" value="N" checked /> N</label>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom: 8px;">
+            <input type="text" id="postal" name="postal" placeholder="郵便番号（例: 193-0835）" style="max-width: 220px;" />
+          </div>
+          <input type="text" id="address" name="address" placeholder="住所（都道府県・市区町村・番地・建物名）" />
+        </div>
+
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-title">携帯電話番号</span>
+            <div class="pub-group">
+              <span>公開:</span>
+              <label><input type="radio" name="pub_mobile" value="Y" /> Y</label>
+              <label><input type="radio" name="pub_mobile" value="N" checked /> N</label>
+            </div>
+          </div>
+          <input type="tel" id="mobile" name="mobile" placeholder="例: 090-1234-5678" />
+        </div>
+
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-title">固定電話番号</span>
+            <div class="pub-group">
+              <span>公開:</span>
+              <label><input type="radio" name="pub_landline" value="Y" /> Y</label>
+              <label><input type="radio" name="pub_landline" value="N" checked /> N</label>
+            </div>
+          </div>
+          <input type="tel" id="landline" name="landline" placeholder="例: 042-6XX-XXXX" />
+        </div>
+
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-title">メールアドレス</span>
+            <div class="pub-group">
+              <span>公開:</span>
+              <label><input type="radio" name="pub_email" value="Y" /> Y</label>
+              <label><input type="radio" name="pub_email" value="N" checked /> N</label>
+            </div>
+          </div>
+          <input type="email" id="email" name="email" placeholder="例: example@example.com" />
+        </div>
+
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-title">LINE ID / 表示名メモ</span>
+            <div class="pub-group">
+              <span>公開:</span>
+              <label><input type="radio" name="pub_line" value="Y" /> Y</label>
+              <label><input type="radio" name="pub_line" value="N" checked /> N</label>
+            </div>
+          </div>
+          <input type="text" id="lineId" name="line_id" placeholder="例: LINE表示名やIDなど" />
+        </div>
+
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-title">Facebook URL</span>
+            <div class="pub-group">
+              <span>公開:</span>
+              <label><input type="radio" name="pub_fb" value="Y" /> Y</label>
+              <label><input type="radio" name="pub_fb" value="N" checked /> N</label>
+            </div>
+          </div>
+          <input type="text" id="fbUrl" name="fb_url" placeholder="例: https://www.facebook.com/..." />
+        </div>
+
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-title">その他SNS・連絡メモ</span>
+            <div class="pub-group">
+              <span>公開:</span>
+              <label><input type="radio" name="pub_other_sns" value="Y" /> Y</label>
+              <label><input type="radio" name="pub_other_sns" value="N" checked /> N</label>
+            </div>
+          </div>
+          <input type="text" id="otherSns" name="other_sns" placeholder="例: Instagram / X / 連絡しやすい時間帯など" />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="notes">幹事団への連絡事項・掲載除外のご希望など</label>
+          <textarea id="notes" name="notes" placeholder="近況、クラス会への要望、名簿掲載の除外希望などがあればご記入ください。"></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. 送信テキストの作成と送信</h2>
+        <p class="hint">下のボタンを押すと入力内容が整形されます。「LINEに貼り付け用テキストをコピー」または「メールアプリで送信（<code>7chu89.kanji@gmail.com</code>）」をご利用ください。</p>
+
+        <div class="btn-row">
+          <button type="button" id="btnGenerate" class="btn-primary">送信テキストを作成</button>
+          <button type="button" id="btnCopyLine" class="btn-secondary">LINEに貼り付け用テキストをコピー</button>
+          <a id="btnMailto" class="btn-secondary btn-link" href="mailto:7chu89.kanji@gmail.com">メールアプリで送信</a>
+          <button type="button" id="btnReset" class="btn-secondary">入力クリア</button>
+        </div>
+
+        <div id="statusMsg" class="status-msg" role="status" aria-live="polite"></div>
+
+        <label class="field-label" for="outputText" style="margin-top: 14px;">出力テキスト（プレビュー・手動コピー可）</label>
+        <textarea id="outputText" class="output-box" readonly placeholder="「送信テキストを作成」を押すとここに送信内容が表示されます。"></textarea>
+      </div>
+    </form>
+
+    <footer>
+      八王子市立第七中学校 1989年卒業生同窓会 幹事団｜
+      <a href="./">ご案内</a>｜
+      <a href="./policy.txt">名簿運用ポリシー（Ver. 1.0）</a>｜
+      窓口: 7chu89.kanji@gmail.com
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const CONTACT_EMAIL = "7chu89.kanji@gmail.com";
+
+      const el = {
+        memberId: document.getElementById("memberId"),
+        verifyCode: document.getElementById("verifyCode"),
+        respondentName: document.getElementById("respondentName"),
+        lastName: document.getElementById("lastName"),
+        lastNameKana: document.getElementById("lastNameKana"),
+        postal: document.getElementById("postal"),
+        address: document.getElementById("address"),
+        mobile: document.getElementById("mobile"),
+        landline: document.getElementById("landline"),
+        email: document.getElementById("email"),
+        lineId: document.getElementById("lineId"),
+        fbUrl: document.getElementById("fbUrl"),
+        otherSns: document.getElementById("otherSns"),
+        notes: document.getElementById("notes"),
+        outputText: document.getElementById("outputText"),
+        btnGenerate: document.getElementById("btnGenerate"),
+        btnCopyLine: document.getElementById("btnCopyLine"),
+        btnMailto: document.getElementById("btnMailto"),
+        btnReset: document.getElementById("btnReset"),
+        statusMsg: document.getElementById("statusMsg")
+      };
+
+      function showStatus(message, type) {
+        el.statusMsg.textContent = message;
+        el.statusMsg.className = "status-msg " + (type || "ok");
+      }
+
+      function getPub(name) {
+        const checked = document.querySelector('input[name="' + name + '"]:checked');
+        return checked ? checked.value : "N";
+      }
+
+      function setPub(name, val) {
+        if (val !== "Y" && val !== "N") return;
+        const target = document.querySelector('input[name="' + name + '"][value="' + val + '"]');
+        if (target) target.checked = true;
+      }
+
+      function valOrEmpty(input) {
+        return input.value.trim() || "（変更なし・未入力）";
+      }
+
+      function buildFormattedText() {
+        const id = el.memberId.value.trim() || "（未入力）";
+        const code = el.verifyCode.value.trim();
+        const name = el.respondentName.value.trim() || "（未入力）";
+        const postal = el.postal.value.trim();
+        const addr = el.address.value.trim();
+        const addrCombined = (postal ? "〒" + postal + " " : "") + addr;
+
+        const lines = [
+          "【七中1989年卒同窓会】登録情報更新回答",
+          "ID: " + id
+        ];
+        if (code) {
+          lines.push("確認コード: " + code);
+        }
+        lines.push(
+          "回答者氏名: " + name,
+          "---",
+          "現姓・現氏名: " + valOrEmpty(el.lastName) + " [公開: " + getPub("pub_last_name") + "]",
+          "フリガナ: " + valOrEmpty(el.lastNameKana),
+          "現住所: " + (addrCombined.trim() || "（変更なし・未入力）") + " [公開: " + getPub("pub_address") + "]",
+          "携帯番号: " + valOrEmpty(el.mobile) + " [公開: " + getPub("pub_mobile") + "]",
+          "固定番号: " + valOrEmpty(el.landline) + " [公開: " + getPub("pub_landline") + "]",
+          "メール: " + valOrEmpty(el.email) + " [公開: " + getPub("pub_email") + "]",
+          "LINE: " + valOrEmpty(el.lineId) + " [公開: " + getPub("pub_line") + "]",
+          "Facebook: " + valOrEmpty(el.fbUrl) + " [公開: " + getPub("pub_fb") + "]",
+          "その他SNS: " + valOrEmpty(el.otherSns) + " [公開: " + getPub("pub_other_sns") + "]",
+          "---",
+          "連絡事項・備考: " + valOrEmpty(el.notes)
+        );
+
+        return lines.join("\n");
+      }
+
+      function updateMailtoLink(text) {
+        const id = el.memberId.value.trim() || "ID未入力";
+        const name = el.respondentName.value.trim();
+        const subject = "【七中89同窓会】登録情報更新（" + id + (name ? " " + name : "") + "）";
+        const href = "mailto:" + encodeURIComponent(CONTACT_EMAIL) +
+          "?subject=" + encodeURIComponent(subject) +
+          "&body=" + encodeURIComponent(text);
+        el.btnMailto.setAttribute("href", href);
+      }
+
+      function generateOutput(notify) {
+        const text = buildFormattedText();
+        el.outputText.value = text;
+        updateMailtoLink(text);
+        if (notify) {
+          showStatus("送信テキストを作成しました。LINEコピーまたはメール送信をご利用ください。", "ok");
+        }
+        return text;
+      }
+
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+        el.outputText.focus();
+        el.outputText.select();
+        return document.execCommand("copy");
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const paramId = params.get("id");
+      const paramCode = params.get("code");
+      if (paramId) el.memberId.value = paramId.trim();
+      if (paramCode) el.verifyCode.value = paramCode.trim();
+
+      el.btnGenerate.addEventListener("click", function () {
+        generateOutput(true);
+      });
+
+      el.btnCopyLine.addEventListener("click", async function () {
+        const text = generateOutput(false);
+        try {
+          const ok = await copyTextToClipboard(text);
+          if (ok) {
+            showStatus("LINEに貼り付け用テキストをコピーしました。LINEのトーク画面で貼り付けて送信してください。", "ok");
+          } else {
+            showStatus("自動コピーに失敗しました。下のテキスト欄を選択して手動でコピーしてください。", "warn");
+          }
+        } catch (err) {
+          showStatus("自動コピーに失敗しました。下のテキスト欄を選択して手動でコピーしてください。", "warn");
+        }
+      });
+
+      el.btnMailto.addEventListener("click", function () {
+        generateOutput(false);
+        if (el.btnMailto.getAttribute("href").length > 1800) {
+          showStatus("本文が長いため、一部メールアプリで切り捨てられる場合があります。必要に応じてテキストをコピーして貼り付けてください。", "warn");
+        } else {
+          showStatus("メールアプリを起動しました（宛先: " + CONTACT_EMAIL + "）。", "ok");
+        }
+      });
+
+      el.btnReset.addEventListener("click", function () {
+        document.getElementById("updateForm").reset();
+        if (paramId) el.memberId.value = paramId.trim();
+        if (paramCode) el.verifyCode.value = paramCode.trim();
+        ["pub_last_name", "pub_address", "pub_mobile", "pub_landline", "pub_email", "pub_line", "pub_fb", "pub_other_sns"]
+          .forEach(function (name) { setPub(name, "N"); });
+        el.outputText.value = "";
+        updateMailtoLink(buildFormattedText());
+        showStatus("入力内容をリセットしました。", "ok");
+      });
+
+      updateMailtoLink(buildFormattedText());
+    })();
+  </script>
+</body>
+</html>
