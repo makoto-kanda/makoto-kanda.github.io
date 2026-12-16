@@ -477,10 +477,10 @@
         const lastPayrollRow = payrollEmps.length > 0 ? payrollEmps.length + 1 : totalRow - 1;
         wsWh.cell(`A${totalRow}`).value('Total');
         if (orderedWhEmps.length > 0) {
-          wsWh.cell(`F${totalRow}`).formula(`SUM(F2:F${lastPayrollRow})`);
-          wsWh.cell(`H${totalRow}`).formula(`SUM(H2:H${lastPayrollRow})`);
-          wsWh.cell(`I${totalRow}`).formula(`SUM(I2:I${lastPayrollRow})`);
-          wsWh.cell(`J${totalRow}`).formula(`SUM(J2:J${lastPayrollRow})`);
+          wsWh.cell(`F${totalRow}`).formula(`SUM(F2:F${totalRow})`);
+          wsWh.cell(`H${totalRow}`).formula(`SUM(H2:H${totalRow})`);
+          wsWh.cell(`I${totalRow}`).formula(`SUM(I2:I${totalRow})`);
+          wsWh.cell(`J${totalRow}`).formula(`SUM(J2:J${totalRow})`);
         }
 
         // 2. Build Payroll Sheet Workbook
