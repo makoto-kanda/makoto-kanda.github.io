@@ -1,15 +1,15 @@
 # Gold Gym Statistics
 
-*As of 2026-12-09 12:29 PST · 2026-12-09 20:29 UTC*
+*As of 2026-12-15 23:40 PST · 2026-12-16 07:40 UTC*
 
 ## Overview
 
 | Metric | Count |
 |:--|--:|
-| Total Gold Gyms | **2,482** |
-| With valid coordinates | 2,482 |
+| Total Gold Gyms | **2,483** |
+| With valid coordinates | 2,483 |
 | Without coordinates | 0 |
-| With elevation | 2,482 |
+| With elevation | 2,483 |
 | Without elevation | 0 |
 
 ## Gold Gyms by Location
@@ -17,7 +17,7 @@
 | Location | Gold Gyms |
 |:--|--:|
 | Redwood City, California, United States | 237 |
-| Palo Alto, California, United States | 219 |
+| Palo Alto, California, United States | 220 |
 | Sunnyvale, California, United States | 218 |
 | Mountain View, California, United States | 202 |
 | San Mateo, California, United States | 169 |
@@ -73,9 +73,9 @@
 
 ## Centroid
 
-- **Arithmetic centroid:** 37.441944, -119.726979
+- **Arithmetic centroid:** 37.441932, -119.727944
 - **Closest Gym:** River Oaks Park East Entrance (San Jose, California, United States)
-- **Distance from centroid:** 194.532 km
+- **Distance from centroid:** 194.447 km
 
 ## Farthest Pair
 
@@ -99,7 +99,7 @@
 
 | Elevation range | Gyms | Share |
 |:--|--:|--:|
-| Below 20 m | 1,400 | 56.4% |
+| Below 20 m | 1,401 | 56.4% |
 | 20 to below 50 m | 522 | 21.0% |
 | 50 to below 100 m | 257 | 10.4% |
 | 100 to below 200 m | 236 | 9.5% |
@@ -110,6 +110,6 @@
 
 | Layer / Metric | Result |
 |:--|--:|
-| Individual Gym pins | 2,482 |
+| Individual Gym pins | 2,483 |
 | Populated S2 Level 14 cells | 1,560 |
-| Gyms represented in heatmap | 2,482 |
+| Gyms represented in heatmap | 2,483 |
