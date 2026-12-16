@@ -1,16 +1,16 @@
 ﻿GOLD GYM STATISTICS
-As of 2026-12-15 23:40 PST
-UTC: 2026-12-16 07:40 UTC
+As of 2026-12-16 05:47 PST
+UTC: 2026-12-16 13:47 UTC
 
 OVERVIEW
-Total Gold Gyms: 2,483
-With valid coordinates: 2,483
+Total Gold Gyms: 2,484
+With valid coordinates: 2,484
 Without coordinates: 0
-With elevation: 2,483
+With elevation: 2,484
 Without elevation: 0
 
 GOLD GYMS BY LOCATION
-Redwood City, California, United States: 237
+Redwood City, California, United States: 238
 Palo Alto, California, United States: 220
 Sunnyvale, California, United States: 218
 Mountain View, California, United States: 202
@@ -63,9 +63,9 @@ East: 地蔵 — Hachioji, Tokyo, Japan (35.652986, 139.314371)
 West: Storyteller Statue — Honolulu, Hawaii, United States (21.282206, -157.830788)
 
 CENTROID
-Arithmetic mean: 37.441932, -119.727944
+Arithmetic mean: 37.441944, -119.728945
 Closest Gym: River Oaks Park East Entrance — San Jose, California, United States
-Distance: 194.447 km
+Distance: 194.359 km
 
 FARTHEST PAIR
 Distance: 10370.059 km
@@ -78,14 +78,14 @@ Maximum: 694.4 m
 Mean: 40.8 m
 Median: 15.4 m
 Distribution bands:
-Below 20 m: 1,401 Gym(s) (56.4%)
+Below 20 m: 1,402 Gym(s) (56.4%)
 20 to below 50 m: 522 Gym(s) (21.0%)
-50 to below 100 m: 257 Gym(s) (10.4%)
+50 to below 100 m: 257 Gym(s) (10.3%)
 100 to below 200 m: 236 Gym(s) (9.5%)
 200 to below 500 m: 53 Gym(s) (2.1%)
 500 m and above: 14 Gym(s) (0.6%)
 
 KML EXPORT
-Individual Gym pins: 2,483
+Individual Gym pins: 2,484
 Populated S2 Level 14 cells: 1,560
-Gyms represented in heatmap: 2,483
+Gyms represented in heatmap: 2,484
