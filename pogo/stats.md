@@ -1,15 +1,15 @@
 # Gold Gym Statistics
 
-*As of 2026-12-19 19:00 PST · 2026-12-20 03:00 UTC*
+*As of 2026-12-20 12:03 PST · 2026-12-20 20:03 UTC*
 
 ## Overview
 
 | Metric | Count |
 |:--|--:|
-| Total Gold Gyms | **2,486** |
-| With valid coordinates | 2,486 |
+| Total Gold Gyms | **2,487** |
+| With valid coordinates | 2,487 |
 | Without coordinates | 0 |
-| With elevation | 2,486 |
+| With elevation | 2,487 |
 | Without elevation | 0 |
 
 ## Gold Gyms by Location
@@ -60,6 +60,7 @@
 | Ladera, California, United States | 2 |
 | Bothell, Washington, United States | 1 |
 | North Fair Oaks, California, United States | 1 |
+| Santa Cruz, California, United States | 1 |
 | Toronto, Ontario, Canada | 1 |
 
 ## Geographic Extremes
@@ -73,9 +74,9 @@
 
 ## Centroid
 
-- **Arithmetic centroid:** 37.441961, -119.730763
+- **Arithmetic centroid:** 37.441763, -119.731699
 - **Closest Gym:** River Oaks Park East Entrance (San Jose, California, United States)
-- **Distance from centroid:** 194.198 km
+- **Distance from centroid:** 194.115 km
 
 ## Farthest Pair
 
@@ -99,7 +100,7 @@
 
 | Elevation range | Gyms | Share |
 |:--|--:|--:|
-| Below 20 m | 1,404 | 56.5% |
+| Below 20 m | 1,405 | 56.5% |
 | 20 to below 50 m | 522 | 21.0% |
 | 50 to below 100 m | 257 | 10.3% |
 | 100 to below 200 m | 236 | 9.5% |
@@ -110,6 +111,6 @@
 
 | Layer / Metric | Result |
 |:--|--:|
-| Individual Gym pins | 2,486 |
-| Populated S2 Level 14 cells | 1,561 |
-| Gyms represented in heatmap | 2,486 |
+| Individual Gym pins | 2,487 |
+| Populated S2 Level 14 cells | 1,562 |
+| Gyms represented in heatmap | 2,487 |
