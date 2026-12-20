@@ -33,7 +33,7 @@
     }
 
     .container {
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
     }
 
@@ -113,7 +113,9 @@
     }
 
     label.field-label {
-      display: block;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-weight: 600;
       font-size: 0.92rem;
       margin-bottom: 4px;
@@ -167,20 +169,65 @@
       flex-wrap: wrap;
     }
 
+    .item-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .item-title {
       font-weight: 700;
       font-size: 0.94rem;
+    }
+
+    .help-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--accent);
+      background: #fff;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .help-btn:hover,
+    .help-btn[aria-expanded="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .help-panel {
+      display: none;
+      margin: 0 0 8px;
+      padding: 8px 10px;
+      background: var(--soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #1e3a8a;
+    }
+
+    .help-panel.open {
+      display: block;
     }
 
     .pub-group {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       background: #fff;
       border: 1px solid var(--line);
       padding: 3px 10px;
       border-radius: 999px;
+      flex-wrap: wrap;
     }
 
     .pub-group label {
@@ -189,6 +236,28 @@
       gap: 4px;
       cursor: pointer;
       margin: 0;
+    }
+
+    .consent-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+
+    .consent-box label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .consent-box input[type="checkbox"] {
+      margin-top: 4px;
+      transform: scale(1.1);
     }
 
     .btn-row {
@@ -234,7 +303,7 @@
 
     .output-box {
       width: 100%;
-      min-height: 270px;
+      min-height: 280px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.85rem;
       line-height: 1.5;
@@ -287,10 +356,10 @@
         <a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（policy.txt）</a>
       </div>
       <h1>八王子市立第七中学校 1989年卒業生同窓会<br />登録情報更新フォーム</h1>
-      <p class="subtitle">現在の登録状況の確認と、連絡先・公開設定（Y: 公開 / N: 非公開）の更新用ページです。</p>
+      <p class="subtitle">現在の登録状況の確認と、連絡先・公開設定（Y: 相互公開 / N: 幹事のみ）の更新用ページです。</p>
       <div class="notice">
-        入力内容はブラウザ内で送信テキストに整形するのみで、<strong>Webサーバーやデータベースに保存されることはありません</strong>。
-        ご利用前に <a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（Ver. 1.0）</a> をご確認ください。
+        入力内容はブラウザ内で送信テキストに整形するのみで、<strong>Webサーバーやデータベースに保存されることはありません</strong>。<br />
+        新しい会員向け名簿（透かし入りPDF）は、本フォームで更新または公開可否の意思表示を完了した会員に配布します。ご利用前に <a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（Ver. 1.0）</a> をご確認ください。
       </div>
     </div>
 
@@ -299,13 +368,19 @@
         <h2>1. ご確認情報</h2>
         <div class="grid-2">
           <div class="field">
-            <label class="field-label" for="memberId">会員ID（id）</label>
-            <div class="hint">案内通知に記載されたID（URLパラメータから自動入力されます）</div>
-            <input type="text" id="memberId" name="id" placeholder="例: 3M01" autocomplete="off" />
+            <label class="field-label" for="memberId">
+              会員ID（id）
+              <button type="button" class="help-btn" data-help="help-id" aria-expanded="false" aria-controls="help-id" title="ヘルプ">?</button>
+            </label>
+            <div id="help-id" class="help-panel">案内通知に記載されたIDです（1文字目はクラス数字、2文字目は M=男 / F=女 / T=担任）。URLパラメータから自動入力されます。</div>
+            <input type="text" id="memberId" name="id" placeholder="例: 4M06" autocomplete="off" />
           </div>
           <div class="field">
-            <label class="field-label" for="verifyCode">確認コード（code）</label>
-            <div class="hint">案内通知に記載された確認コード（URLパラメータから自動入力されます）</div>
+            <label class="field-label" for="verifyCode">
+              確認コード（code）
+              <button type="button" class="help-btn" data-help="help-code" aria-expanded="false" aria-controls="help-code" title="ヘルプ">?</button>
+            </label>
+            <div id="help-code" class="help-panel">本人確認用のコードです。案内通知のURLから開いた場合は自動入力されます。</div>
             <input type="text" id="verifyCode" name="code" placeholder="例: a8f39c12" autocomplete="off" />
           </div>
         </div>
@@ -316,18 +391,36 @@
       </div>
 
       <div class="card">
-        <h2>2. 連絡先・登録情報と公開設定（Y: 公開 / N: 非公開）</h2>
-        <p class="hint">変更がない項目はそのままで構いません。「会員への公開」を希望する項目は <strong>Y</strong>、幹事団の事務連絡のみに留める項目は <strong>N</strong> を選択してください。</p>
+        <h2>2. 登録情報と公開設定（Y: 相互公開 / N: 幹事のみ）</h2>
+        <p class="hint">変更がない項目はそのままで構いません。<strong>Y（相互公開）</strong>を選んだ項目は、同じ項目を Y にしている同級生同士でのみ名簿に表示されます。<strong>N（幹事のみ）</strong>を選んだ項目は、名簿には「（非公開）」と表示され、幹事団の連絡のみに留めます。</p>
 
         <div class="item-row">
           <div class="item-top">
-            <span class="item-title">現姓・現氏名（カナ含む）</span>
+            <span class="item-title-wrap">
+              <span class="item-title">当時の部活</span>
+              <button type="button" class="help-btn" data-help="help-club" aria-expanded="false" aria-controls="help-club" title="ヘルプ">?</button>
+            </span>
             <div class="pub-group">
-              <span>公開:</span>
-              <label><input type="radio" name="pub_last_name" value="Y" /> Y</label>
-              <label><input type="radio" name="pub_last_name" value="N" checked /> N</label>
+              <label><input type="radio" name="club_pub" value="Y" /> Y: 相互公開</label>
+              <label><input type="radio" name="club_pub" value="N" checked /> N: 幹事のみ</label>
             </div>
           </div>
+          <div id="help-club" class="help-panel">在学中に所属していた部活・委員会などをご記入ください。複数ある場合は「・」やカンマ区切りで入力できます。</div>
+          <input type="text" id="club" name="club" placeholder="例: 陸上部 / 吹奏楽部・生徒会" />
+        </div>
+
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-title-wrap">
+              <span class="item-title">現姓・フリガナ</span>
+              <button type="button" class="help-btn" data-help="help-lastname" aria-expanded="false" aria-controls="help-lastname" title="ヘルプ">?</button>
+            </span>
+            <div class="pub-group">
+              <label><input type="radio" name="pub_last_name" value="Y" /> Y: 相互公開</label>
+              <label><input type="radio" name="pub_last_name" value="N" checked /> N: 幹事のみ</label>
+            </div>
+          </div>
+          <div id="help-lastname" class="help-panel">卒業時から姓が変わっている場合などにご記入ください。プライバシー上の事情がある場合は N（幹事のみ）を選択できます。</div>
           <div class="grid-2">
             <input type="text" id="lastName" name="last_name" placeholder="現在の姓・氏名" />
             <input type="text" id="lastNameKana" name="last_name_kana" placeholder="フリガナ" />
@@ -336,13 +429,16 @@
 
         <div class="item-row">
           <div class="item-top">
-            <span class="item-title">現住所</span>
+            <span class="item-title-wrap">
+              <span class="item-title">現住所</span>
+              <button type="button" class="help-btn" data-help="help-address" aria-expanded="false" aria-controls="help-address" title="ヘルプ">?</button>
+            </span>
             <div class="pub-group">
-              <span>公開:</span>
-              <label><input type="radio" name="pub_address" value="Y" /> Y</label>
-              <label><input type="radio" name="pub_address" value="N" checked /> N</label>
+              <label><input type="radio" name="pub_address" value="Y" /> Y: 相互公開</label>
+              <label><input type="radio" name="pub_address" value="N" checked /> N: 幹事のみ</label>
             </div>
           </div>
+          <div id="help-address" class="help-panel">郵便番号と住所をご記入ください。海外在住の場合は国名・州・都市名などの形式でも構いません。</div>
           <div class="field" style="margin-bottom: 8px;">
             <input type="text" id="postal" name="postal" placeholder="郵便番号（例: 193-0835）" style="max-width: 220px;" />
           </div>
@@ -351,84 +447,152 @@
 
         <div class="item-row">
           <div class="item-top">
-            <span class="item-title">携帯電話番号</span>
+            <span class="item-title-wrap">
+              <span class="item-title">携帯電話番号</span>
+              <button type="button" class="help-btn" data-help="help-mobile" aria-expanded="false" aria-controls="help-mobile" title="ヘルプ">?</button>
+            </span>
             <div class="pub-group">
-              <span>公開:</span>
-              <label><input type="radio" name="pub_mobile" value="Y" /> Y</label>
-              <label><input type="radio" name="pub_mobile" value="N" checked /> N</label>
+              <label><input type="radio" name="pub_mobile" value="Y" /> Y: 相互公開</label>
+              <label><input type="radio" name="pub_mobile" value="N" checked /> N: 幹事のみ</label>
             </div>
           </div>
+          <div id="help-mobile" class="help-panel">普段連絡のつく携帯電話番号です。ハイフンあり・なしどちらでも構いません。</div>
           <input type="tel" id="mobile" name="mobile" placeholder="例: 090-1234-5678" />
         </div>
 
         <div class="item-row">
           <div class="item-top">
-            <span class="item-title">固定電話番号</span>
+            <span class="item-title-wrap">
+              <span class="item-title">固定電話番号</span>
+              <button type="button" class="help-btn" data-help="help-landline" aria-expanded="false" aria-controls="help-landline" title="ヘルプ">?</button>
+            </span>
             <div class="pub-group">
-              <span>公開:</span>
-              <label><input type="radio" name="pub_landline" value="Y" /> Y</label>
-              <label><input type="radio" name="pub_landline" value="N" checked /> N</label>
+              <label><input type="radio" name="pub_landline" value="Y" /> Y: 相互公開</label>
+              <label><input type="radio" name="pub_landline" value="N" checked /> N: 幹事のみ</label>
             </div>
           </div>
+          <div id="help-landline" class="help-panel">自宅の固定電話がある場合にご記入ください。ない場合は空欄で構いません。</div>
           <input type="tel" id="landline" name="landline" placeholder="例: 042-6XX-XXXX" />
         </div>
 
         <div class="item-row">
           <div class="item-top">
-            <span class="item-title">メールアドレス</span>
+            <span class="item-title-wrap">
+              <span class="item-title">メールアドレス</span>
+              <button type="button" class="help-btn" data-help="help-email" aria-expanded="false" aria-controls="help-email" title="ヘルプ">?</button>
+            </span>
             <div class="pub-group">
-              <span>公開:</span>
-              <label><input type="radio" name="pub_email" value="Y" /> Y</label>
-              <label><input type="radio" name="pub_email" value="N" checked /> N</label>
+              <label><input type="radio" name="pub_email" value="Y" /> Y: 相互公開</label>
+              <label><input type="radio" name="pub_email" value="N" checked /> N: 幹事のみ</label>
             </div>
           </div>
+          <div id="help-email" class="help-panel">今後の同窓会案内を受け取れるメールアドレスです。</div>
           <input type="email" id="email" name="email" placeholder="例: example@example.com" />
         </div>
 
         <div class="item-row">
           <div class="item-top">
-            <span class="item-title">LINE ID / 表示名メモ</span>
+            <span class="item-title-wrap">
+              <span class="item-title">LINE ID / 表示名メモ</span>
+              <button type="button" class="help-btn" data-help="help-line" aria-expanded="false" aria-controls="help-line" title="ヘルプ">?</button>
+            </span>
             <div class="pub-group">
-              <span>公開:</span>
-              <label><input type="radio" name="pub_line" value="Y" /> Y</label>
-              <label><input type="radio" name="pub_line" value="N" checked /> N</label>
+              <label><input type="radio" name="pub_line" value="Y" /> Y: 相互公開</label>
+              <label><input type="radio" name="pub_line" value="N" checked /> N: 幹事のみ</label>
             </div>
           </div>
-          <input type="text" id="lineId" name="line_id" placeholder="例: LINE表示名やIDなど" />
+          <div id="help-line" class="help-panel">LINEのIDや表示名など、連絡先特定のためのメモをご記入ください。</div>
+          <input type="text" id="lineId" name="line_id" placeholder="例: LINE ID や表示名" />
         </div>
 
         <div class="item-row">
           <div class="item-top">
-            <span class="item-title">Facebook URL</span>
+            <span class="item-title-wrap">
+              <span class="item-title">Facebook URL</span>
+              <button type="button" class="help-btn" data-help="help-fb" aria-expanded="false" aria-controls="help-fb" title="ヘルプ">?</button>
+            </span>
             <div class="pub-group">
-              <span>公開:</span>
-              <label><input type="radio" name="pub_fb" value="Y" /> Y</label>
-              <label><input type="radio" name="pub_fb" value="N" checked /> N</label>
+              <label><input type="radio" name="pub_fb" value="Y" /> Y: 相互公開</label>
+              <label><input type="radio" name="pub_fb" value="N" checked /> N: 幹事のみ</label>
             </div>
           </div>
+          <div id="help-fb" class="help-panel">FacebookはカスタムURLのない方もいるため、プロフィールページのURLをそのまま貼り付けてください。PDF名簿上は「Facebook」のリンクになります。</div>
           <input type="text" id="fbUrl" name="fb_url" placeholder="例: https://www.facebook.com/..." />
         </div>
 
         <div class="item-row">
           <div class="item-top">
-            <span class="item-title">その他SNS・連絡メモ</span>
+            <span class="item-title-wrap">
+              <span class="item-title">Instagram ID</span>
+              <button type="button" class="help-btn" data-help="help-ig" aria-expanded="false" aria-controls="help-ig" title="ヘルプ">?</button>
+            </span>
             <div class="pub-group">
-              <span>公開:</span>
-              <label><input type="radio" name="pub_other_sns" value="Y" /> Y</label>
-              <label><input type="radio" name="pub_other_sns" value="N" checked /> N</label>
+              <label><input type="radio" name="pub_ig" value="Y" /> Y: 相互公開</label>
+              <label><input type="radio" name="pub_ig" value="N" checked /> N: 幹事のみ</label>
             </div>
           </div>
-          <input type="text" id="otherSns" name="other_sns" placeholder="例: Instagram / X / 連絡しやすい時間帯など" />
+          <div id="help-ig" class="help-panel">ユーザーネーム（ID）を基本 <strong>@なし</strong> で入力してください（@付きでも問題ありません）。PDF名簿上は @ID のリンクになります。</div>
+          <input type="text" id="igId" name="ig_id" placeholder="例: taro_kanda" />
+        </div>
+
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-title-wrap">
+              <span class="item-title">Threads ID</span>
+              <button type="button" class="help-btn" data-help="help-threads" aria-expanded="false" aria-controls="help-threads" title="ヘルプ">?</button>
+            </span>
+            <div class="pub-group">
+              <label><input type="radio" name="pub_threads" value="Y" /> Y: 相互公開</label>
+              <label><input type="radio" name="pub_threads" value="N" checked /> N: 幹事のみ</label>
+            </div>
+          </div>
+          <div id="help-threads" class="help-panel">ユーザーネーム（ID）を基本 <strong>@なし</strong> で入力してください。PDF名簿上は @ID のリンクになります。</div>
+          <input type="text" id="threadsId" name="threads_id" placeholder="例: taro_kanda" />
+        </div>
+
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-title-wrap">
+              <span class="item-title">X (旧Twitter) ID</span>
+              <button type="button" class="help-btn" data-help="help-x" aria-expanded="false" aria-controls="help-x" title="ヘルプ">?</button>
+            </span>
+            <div class="pub-group">
+              <label><input type="radio" name="pub_x" value="Y" /> Y: 相互公開</label>
+              <label><input type="radio" name="pub_x" value="N" checked /> N: 幹事のみ</label>
+            </div>
+          </div>
+          <div id="help-x" class="help-panel">ユーザーネーム（ID）を基本 <strong>@なし</strong> で入力してください。PDF名簿上は @ID のリンクになります。</div>
+          <input type="text" id="xId" name="x_id" placeholder="例: taro_kanda" />
         </div>
 
         <div class="field">
-          <label class="field-label" for="notes">幹事団への連絡事項・掲載除外のご希望など</label>
-          <textarea id="notes" name="notes" placeholder="近況、クラス会への要望、名簿掲載の除外希望などがあればご記入ください。"></textarea>
+          <label class="field-label" for="recentUpdate">
+            近況・ひとこと（名簿に公開されます）
+            <button type="button" class="help-btn" data-help="help-recent" aria-expanded="false" aria-controls="help-recent" title="ヘルプ">?</button>
+          </label>
+          <div id="help-recent" class="help-panel">入力がある場合は、公開設定に関わらず名簿カードに掲載されます。ブログやその他SNS等のURLを含めたい場合は、<code>[表示名](https://...)</code> の形式でも書けます。</div>
+          <textarea id="recentUpdate" name="recent_update" placeholder="例: 今は〇〇に住んでいます。同窓会楽しみにしてます！"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="remarks">
+            幹事団への連絡事項・掲載除外のご希望など（名簿には載りません）
+            <button type="button" class="help-btn" data-help="help-remarks" aria-expanded="false" aria-controls="help-remarks" title="ヘルプ">?</button>
+          </label>
+          <div id="help-remarks" class="help-panel">幹事のみが確認する欄です。個別事情による配慮のご相談や、名簿からの除外希望などがあればこちらにご記入ください。</div>
+          <textarea id="remarks" name="remarks" placeholder="連絡しやすい時間帯、クラス会への要望、個別相談など"></textarea>
         </div>
       </div>
 
       <div class="card">
         <h2>3. 送信テキストの作成と送信</h2>
+        <div class="consent-box">
+          <label>
+            <input type="checkbox" id="policyConsent" />
+            <span><a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（Ver. 1.0）</a>を確認し、名簿の第三者（家族・友人・勤務先等の非会員を含む）への開示・転載禁止および相互公開ルールに同意します。</span>
+          </label>
+        </div>
+
         <p class="hint">下のボタンを押すと入力内容が整形されます。「LINEに貼り付け用テキストをコピー」または「メールアプリで送信（<code>7chu89.kanji@gmail.com</code>）」をご利用ください。</p>
 
         <div class="btn-row">
@@ -461,6 +625,7 @@
         memberId: document.getElementById("memberId"),
         verifyCode: document.getElementById("verifyCode"),
         respondentName: document.getElementById("respondentName"),
+        club: document.getElementById("club"),
         lastName: document.getElementById("lastName"),
         lastNameKana: document.getElementById("lastNameKana"),
         postal: document.getElementById("postal"),
@@ -470,8 +635,12 @@
         email: document.getElementById("email"),
         lineId: document.getElementById("lineId"),
         fbUrl: document.getElementById("fbUrl"),
-        otherSns: document.getElementById("otherSns"),
-        notes: document.getElementById("notes"),
+        igId: document.getElementById("igId"),
+        threadsId: document.getElementById("threadsId"),
+        xId: document.getElementById("xId"),
+        recentUpdate: document.getElementById("recentUpdate"),
+        remarks: document.getElementById("remarks"),
+        policyConsent: document.getElementById("policyConsent"),
         outputText: document.getElementById("outputText"),
         btnGenerate: document.getElementById("btnGenerate"),
         btnCopyLine: document.getElementById("btnCopyLine"),
@@ -479,6 +648,31 @@
         btnReset: document.getElementById("btnReset"),
         statusMsg: document.getElementById("statusMsg")
       };
+
+      const PUB_NAMES = [
+        "club_pub",
+        "pub_last_name",
+        "pub_address",
+        "pub_mobile",
+        "pub_landline",
+        "pub_email",
+        "pub_line",
+        "pub_fb",
+        "pub_ig",
+        "pub_threads",
+        "pub_x"
+      ];
+
+      // ? ヘルプボタンの開閉
+      document.querySelectorAll(".help-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const targetId = btn.getAttribute("data-help");
+          const panel = document.getElementById(targetId);
+          if (!panel) return;
+          const isOpen = panel.classList.toggle("open");
+          btn.setAttribute("aria-expanded", String(isOpen));
+        });
+      });
 
       function showStatus(message, type) {
         el.statusMsg.textContent = message;
@@ -500,6 +694,19 @@
         return input.value.trim() || "（変更なし・未入力）";
       }
 
+      function normalizeHandle(raw) {
+        return raw.trim().replace(/^[@＠]+/, "");
+      }
+
+      function ensureConsent() {
+        if (!el.policyConsent.checked) {
+          showStatus("「名簿運用ポリシー（Ver. 1.0）」への同意にチェックを入れてください。", "warn");
+          el.policyConsent.focus();
+          return false;
+        }
+        return true;
+      }
+
       function buildFormattedText() {
         const id = el.memberId.value.trim() || "（未入力）";
         const code = el.verifyCode.value.trim();
@@ -507,9 +714,13 @@
         const postal = el.postal.value.trim();
         const addr = el.address.value.trim();
         const addrCombined = (postal ? "〒" + postal + " " : "") + addr;
+        const ig = normalizeHandle(el.igId.value);
+        const threads = normalizeHandle(el.threadsId.value);
+        const x = normalizeHandle(el.xId.value);
 
         const lines = [
           "【七中1989年卒同窓会】登録情報更新回答",
+          "ポリシー同意: 同意済（Ver. 1.0）",
           "ID: " + id
         ];
         if (code) {
@@ -518,6 +729,7 @@
         lines.push(
           "回答者氏名: " + name,
           "---",
+          "当時の部活: " + valOrEmpty(el.club) + " [公開: " + getPub("club_pub") + "]",
           "現姓・現氏名: " + valOrEmpty(el.lastName) + " [公開: " + getPub("pub_last_name") + "]",
           "フリガナ: " + valOrEmpty(el.lastNameKana),
           "現住所: " + (addrCombined.trim() || "（変更なし・未入力）") + " [公開: " + getPub("pub_address") + "]",
@@ -525,10 +737,13 @@
           "固定番号: " + valOrEmpty(el.landline) + " [公開: " + getPub("pub_landline") + "]",
           "メール: " + valOrEmpty(el.email) + " [公開: " + getPub("pub_email") + "]",
           "LINE: " + valOrEmpty(el.lineId) + " [公開: " + getPub("pub_line") + "]",
-          "Facebook: " + valOrEmpty(el.fbUrl) + " [公開: " + getPub("pub_fb") + "]",
-          "その他SNS: " + valOrEmpty(el.otherSns) + " [公開: " + getPub("pub_other_sns") + "]",
+          "Facebook URL: " + valOrEmpty(el.fbUrl) + " [公開: " + getPub("pub_fb") + "]",
+          "Instagram ID: " + (ig || "（変更なし・未入力）") + " [公開: " + getPub("pub_ig") + "]",
+          "Threads ID: " + (threads || "（変更なし・未入力）") + " [公開: " + getPub("pub_threads") + "]",
+          "X ID: " + (x || "（変更なし・未入力）") + " [公開: " + getPub("pub_x") + "]",
           "---",
-          "連絡事項・備考: " + valOrEmpty(el.notes)
+          "近況・ひとこと（公開）: " + valOrEmpty(el.recentUpdate),
+          "幹事への連絡事項（非公開）: " + valOrEmpty(el.remarks)
         );
 
         return lines.join("\n");
@@ -571,10 +786,12 @@
       if (paramCode) el.verifyCode.value = paramCode.trim();
 
       el.btnGenerate.addEventListener("click", function () {
+        if (!ensureConsent()) return;
         generateOutput(true);
       });
 
       el.btnCopyLine.addEventListener("click", async function () {
+        if (!ensureConsent()) return;
         const text = generateOutput(false);
         try {
           const ok = await copyTextToClipboard(text);
@@ -588,7 +805,11 @@
         }
       });
 
-      el.btnMailto.addEventListener("click", function () {
+      el.btnMailto.addEventListener("click", function (e) {
+        if (!ensureConsent()) {
+          e.preventDefault();
+          return;
+        }
         generateOutput(false);
         if (el.btnMailto.getAttribute("href").length > 1800) {
           showStatus("本文が長いため、一部メールアプリで切り捨てられる場合があります。必要に応じてテキストをコピーして貼り付けてください。", "warn");
@@ -601,8 +822,7 @@
         document.getElementById("updateForm").reset();
         if (paramId) el.memberId.value = paramId.trim();
         if (paramCode) el.verifyCode.value = paramCode.trim();
-        ["pub_last_name", "pub_address", "pub_mobile", "pub_landline", "pub_email", "pub_line", "pub_fb", "pub_other_sns"]
-          .forEach(function (name) { setPub(name, "N"); });
+        PUB_NAMES.forEach(function (name) { setPub(name, "N"); });
         el.outputText.value = "";
         updateMailtoLink(buildFormattedText());
         showStatus("入力内容をリセットしました。", "ok");
