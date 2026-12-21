@@ -176,54 +176,78 @@
       }
     });
 
-    function parseCsvLine(line) {
-      const result = [];
-      let current = '';
+    // Supports \r\n (Windows), \r (old Mac), \n (macOS/Linux), and quoted newlines
+    function splitCsvRecords(text) {
+      const clean = text.replace(/^\uFEFF/, '');
+      const records = [];
+      let row = [];
+      let field = '';
       let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
         if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            current += '"';
+          if (inQuotes && clean[i + 1] === '"') {
+            field += '"';
             i++;
           } else {
             inQuotes = !inQuotes;
           }
         } else if (ch === ',' && !inQuotes) {
-          result.push(current);
-          current = '';
+          row.push(field);
+          field = '';
+        } else if ((ch === '\r' || ch === '\n') && !inQuotes) {
+          if (ch === '\r' && clean[i + 1] === '\n') i++;
+          row.push(field);
+          records.push(row);
+          row = [];
+          field = '';
         } else {
-          current += ch;
+          field += ch;
         }
       }
-      result.push(current);
-      return result;
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        records.push(row);
+      }
+      return records;
+    }
+
+    function normalizeHeader(h) {
+      return String(h || '')
+        .replace(/[\uFEFF\u00A0\u200B]/g, '')
+        .trim()
+        .toLowerCase();
     }
 
     function parseEmployeesCsv(text) {
-      const clean = text.replace(/^\uFEFF/, '');
-      const lines = clean.split(/\r?\n/).filter(l => l.trim() !== '');
-      if (lines.length < 2) throw new Error('employees.csv is empty or invalid.');
-      const headers = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
+      const records = splitCsvRecords(text).filter(r => r.some(c => String(c).trim() !== ''));
+      if (records.length < 2) throw new Error('employees.csv is empty or invalid.');
+
+      const headers = records[0].map(normalizeHeader);
       const idxPos = headers.indexOf('pos_user');
       const idxReal = headers.indexOf('real_name');
       const idxPay = headers.indexOf('payroll');
       const idxReg = headers.indexOf('regular');
       const idxSal = headers.indexOf('salary');
+
       if (idxPos === -1 || idxReal === -1 || idxPay === -1) {
-        throw new Error('employees.csv must have pos_user, real_name, payroll, regular, salary columns.');
+        throw new Error(
+          `employees.csv must have pos_user, real_name, payroll, regular, salary columns.\nDetected: [${headers.join(' | ')}]`
+        );
       }
+
       const employees = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = parseCsvLine(lines[i]);
-        const posUser = (cols[idxPos] || '').trim();
-        const realName = (cols[idxReal] || '').trim();
+      for (let i = 1; i < records.length; i++) {
+        const cols = records[i];
+        const posUser = String(cols[idxPos] || '').trim();
+        const realName = String(cols[idxReal] || '').trim();
         if (!posUser && !realName) continue;
-        const payroll = (cols[idxPay] || '').trim().toUpperCase() === 'Y';
-        const regVal = idxReg !== -1 && cols[idxReg] !== undefined && cols[idxReg].trim() !== ''
-          ? parseFloat(cols[idxReg].trim()) : null;
-        const salVal = idxSal !== -1 && cols[idxSal] !== undefined && cols[idxSal].trim() !== ''
-          ? parseFloat(cols[idxSal].trim()) : null;
+        const payroll = String(cols[idxPay] || '').trim().toUpperCase() === 'Y';
+        const regRaw = idxReg !== -1 ? String(cols[idxReg] || '').trim() : '';
+        const salRaw = idxSal !== -1 ? String(cols[idxSal] || '').trim() : '';
+        const regVal = regRaw !== '' ? parseFloat(regRaw) : null;
+        const salVal = salRaw !== '' ? parseFloat(salRaw) : null;
         employees.push({
           posUser,
           realName: realName || posUser,
@@ -236,8 +260,7 @@
     }
 
     function parseClockDate(str) {
-      // Expected Clover format: "16-Nov-2026" or "2026-11-16" or "11/16/2026"
-      const s = str.trim();
+      const s = String(str || '').trim();
       const m1 = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
       if (m1 && MONTHS[m1[2]] !== undefined) {
         return new Date(Number(m1[3]), MONTHS[m1[2]], Number(m1[1]));
@@ -250,34 +273,34 @@
     }
 
     function parseClockCsv(text) {
-      const clean = text.replace(/^\uFEFF/, '');
-      const lines = clean.split(/\r?\n/);
+      const records = splitCsvRecords(text);
       let headerIdx = -1;
-      for (let i = 0; i < lines.length; i++) {
-        const cols = parseCsvLine(lines[i]).map(c => c.trim());
+      for (let i = 0; i < records.length; i++) {
+        const cols = records[i].map(c => String(c || '').trim());
         if (cols.includes('Employee Name') && cols.includes('Elapsed Hours')) {
           headerIdx = i;
           break;
         }
       }
       if (headerIdx === -1) throw new Error('Could not find SHIFTS header row in clock.csv.');
-      const headers = parseCsvLine(lines[headerIdx]).map(h => h.trim());
+
+      const headers = records[headerIdx].map(c => String(c || '').trim());
       const idxName = headers.indexOf('Employee Name');
       const idxInDate = headers.indexOf('Clock In Date');
       const idxOutDate = headers.indexOf('Clock Out Date');
       const idxHours = headers.indexOf('Elapsed Hours');
 
       const shifts = [];
-      for (let i = headerIdx + 1; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) break; // Stop before OVERRIDDEN SHIFTS section
-        if (line.replace(/"/g, '') === 'OVERRIDDEN SHIFTS') break;
-        const cols = parseCsvLine(lines[i]);
-        const name = (cols[idxName] || '').trim();
-        const hrs = parseFloat((cols[idxHours] || '').trim());
+      for (let i = headerIdx + 1; i < records.length; i++) {
+        const row = records[i];
+        const joined = row.join('').trim();
+        if (!joined) break; // Stop before OVERRIDDEN SHIFTS section
+        if (joined.replace(/"/g, '') === 'OVERRIDDEN SHIFTS') break;
+        const name = String(row[idxName] || '').trim();
+        const hrs = parseFloat(String(row[idxHours] || '').trim());
         if (!name || !Number.isFinite(hrs)) continue;
-        const inDate = idxInDate !== -1 ? parseClockDate(cols[idxInDate] || '') : null;
-        const outDate = idxOutDate !== -1 ? parseClockDate(cols[idxOutDate] || '') : null;
+        const inDate = idxInDate !== -1 ? parseClockDate(row[idxInDate] || '') : null;
+        const outDate = idxOutDate !== -1 ? parseClockDate(row[idxOutDate] || '') : null;
         shifts.push({ name, hours: hrs, inDate, outDate });
       }
       return shifts;
@@ -312,7 +335,7 @@
       const fromDay = d <= 15 ? 1 : 16;
       const fromStr = `${m}/${fromDay}/${y}`;
       const toStr = `${m}/${d}/${y}`;
-      const sheetCode = `${m}${String(d).padStart(2, '0')}`; // e.g., 1130 or 115
+      const sheetCode = `${m}${String(d).padStart(2, '0')}`;
       const yyyymmdd = `${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`;
       return { fromStr, toStr, sheetCode, yyyymmdd };
     }
@@ -355,7 +378,6 @@
         const shifts = parseClockCsv(clockText);
         const { fromStr, toStr, sheetCode, yyyymmdd } = getPeriodBounds(closingYmd);
 
-        // Aggregate hours and shift counts by POS Employee Name
         const aggByPos = new Map();
         for (const s of shifts) {
           const cur = aggByPos.get(s.name) || { hours: 0, shifts: 0 };
@@ -375,10 +397,8 @@
           };
         });
 
-        // Warn if clock.csv has users not in employees.csv
         const unmatched = [...aggByPos.keys()].filter(k => !matchedPos.has(k));
 
-        // 1. Build Working Hours Workbook
         const whBuf = await whRes.arrayBuffer();
         const wbWh = await XlsxPopulate.fromDataAsync(whBuf);
         const wsWh = wbWh.sheet(0);
@@ -401,14 +421,10 @@
           for (const prop of styleProps) {
             try {
               const val = srcCell.style(prop);
-              if (val !== undefined && val !== null) {
-                patch[prop] = val;
-              }
+              if (val !== undefined && val !== null) patch[prop] = val;
             } catch (_) {}
           }
-          if (Object.keys(patch).length > 0) {
-            dstCell.style(patch);
-          }
+          if (Object.keys(patch).length > 0) dstCell.style(patch);
         }
 
         function copyRowStyle(sheet, srcRowNum, dstRowNum, maxCol = 10) {
@@ -418,15 +434,13 @@
             if (srcHeight) sheet.row(dstRowNum).height(srcHeight);
           } catch (_) {}
           for (let c = 1; c <= maxCol; c++) {
-            copyCellStyle(sheet.cell(dstRowNum, c).constructor ? sheet.cell(srcRowNum, c) : null, sheet.cell(dstRowNum, c));
+            copyCellStyle(sheet.cell(srcRowNum, c), sheet.cell(dstRowNum, c));
           }
         }
 
         orderedWhEmps.forEach((emp, idx) => {
           const r = idx + 2;
-          if (idx > 0) {
-            copyRowStyle(wsWh, 2, r, 10);
-          }
+          if (idx > 0) copyRowStyle(wsWh, 2, r, 10);
           const displayName = emp.posUser && emp.posUser.toLowerCase() !== emp.realName.toLowerCase() && !emp.realName.toLowerCase().includes(emp.posUser.toLowerCase())
             ? `${emp.realName} (${emp.posUser})`
             : emp.realName;
@@ -435,18 +449,10 @@
 
           const isSalaried = emp.salary !== null && emp.regular === null;
           const wage = isSalaried ? emp.salary : emp.regular;
-          if (wage !== null) {
-            wsWh.cell(`B${r}`).value(wage);
-          }
+          if (wage !== null) wsWh.cell(`B${r}`).value(wage);
+          if (emp.shifts > 0) wsWh.cell(`C${r}`).value(emp.shifts);
+          if (emp.hours > 0) wsWh.cell(`D${r}`).value(emp.hours);
 
-          if (emp.shifts > 0) {
-            wsWh.cell(`C${r}`).value(emp.shifts);
-          }
-          if (emp.hours > 0) {
-            wsWh.cell(`D${r}`).value(emp.hours);
-          }
-
-          // Cash Hour (E) left blank for manual entry; Paycheck Hour (G) takes remaining hours
           if (emp.payroll) {
             wsWh.cell(`E${r}`).value(null);
             if (isSalaried) {
@@ -459,7 +465,6 @@
               wsWh.cell(`H${r}`).formula(`G${r}*B${r}`);
             }
           } else {
-            // Non-payroll staff: Cash Hour left blank unless entered; all hours go to Cash when Cash Hour is blank or entered
             wsWh.cell(`E${r}`).value(null);
             wsWh.cell(`F${r}`).formula(`IF(E${r}="",D${r}*B${r},E${r}*B${r})`);
             wsWh.cell(`G${r}`).value(null);
@@ -471,10 +476,7 @@
         });
 
         const totalRow = orderedWhEmps.length + 2;
-        if (totalRow !== 3) {
-          copyRowStyle(wsWh, 3, totalRow, 10);
-        }
-        const lastPayrollRow = payrollEmps.length > 0 ? payrollEmps.length + 1 : totalRow - 1;
+        if (totalRow !== 3) copyRowStyle(wsWh, 3, totalRow, 10);
         wsWh.cell(`A${totalRow}`).value('Total');
         if (orderedWhEmps.length > 0) {
           wsWh.cell(`F${totalRow}`).formula(`SUM(F2:F${totalRow})`);
@@ -483,13 +485,11 @@
           wsWh.cell(`J${totalRow}`).formula(`SUM(J2:J${totalRow})`);
         }
 
-        // 2. Build Payroll Sheet Workbook
         const prBuf = await prRes.arrayBuffer();
         const wbPr = await XlsxPopulate.fromDataAsync(prBuf);
         const wsPr = wbPr.sheet(0);
         wsPr.name(sheetCode);
 
-        // Preserve any template prefix before ":" if present (e.g., "From:" -> "From: 11/16/2026")
         const curA5 = String(wsPr.cell('A5').value() || 'From:');
         const curA6 = String(wsPr.cell('A6').value() || 'To:');
         const prefixA5 = curA5.includes(':') ? curA5.split(':')[0].trim() : 'From';
@@ -499,9 +499,7 @@
 
         payrollEmps.forEach((emp, idx) => {
           const r = 12 + idx * 2;
-          if (idx > 0) {
-            copyRowStyle(wsPr, 12, r, 10);
-          }
+          if (idx > 0) copyRowStyle(wsPr, 12, r, 10);
           wsPr.cell(`A${r}`).value(emp.realName);
 
           const isSalaried = emp.salary !== null && emp.regular === null;
@@ -513,9 +511,7 @@
               wsPr.cell(`C${r}`).value(emp.regular);
               wsPr.cell(`D${r}`).value(otRate);
             }
-            if (emp.hours > 0) {
-              wsPr.cell(`F${r}`).value(emp.hours);
-            }
+            if (emp.hours > 0) wsPr.cell(`F${r}`).value(emp.hours);
             wsPr.cell(`G${r}`).value(0);
           }
         });
