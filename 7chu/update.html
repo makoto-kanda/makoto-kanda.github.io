@@ -356,10 +356,12 @@
         <a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（policy.txt）</a>
       </div>
       <h1>八王子市立第七中学校 1989年卒業生同窓会<br />登録情報更新フォーム</h1>
-      <p class="subtitle">現在の登録状況の確認と、連絡先・公開設定（Y: 相互公開 / N: 幹事のみ）の更新用ページです。</p>
+      <p class="subtitle">連絡先・公開設定（Y: 相互公開 / N: 幹事のみ）の更新用ページです。</p>
       <div class="notice">
-        入力内容はブラウザ内で送信テキストに整形するのみで、<strong>Webサーバーやデータベースに保存されることはありません</strong>。<br />
-        新しい会員向け名簿（透かし入りPDF）は、本フォームで更新または公開可否の意思表示を完了した会員に配布します。ご利用前に <a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（Ver. 1.0）</a> をご確認ください。
+        入力内容はブラウザ内で送信テキストに整形するのみで、<strong>Webサーバーやデータベースに保存されることはありません</strong>。
+        ご入力後は原則として「メールアプリで送信」から <code>7chu89.kanji@gmail.com</code> へお送りください（メールアプリが使えない場合のみ、控えコピーを使って案内元へ個別LINE等でご連絡ください）。
+        72時間以内に受領確認の返信がない場合は、届いていない可能性があるため再度お送りください。<br />
+        新しい会員向け名簿（透かし入りPDF）は、本フォームで更新または公開可否の意思表示を完了した会員にのみ配布します。ご利用前に <a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（Ver. 1.0）</a> をご確認ください。
       </div>
     </div>
 
@@ -381,7 +383,7 @@
               <button type="button" class="help-btn" data-help="help-code" aria-expanded="false" aria-controls="help-code" title="ヘルプ">?</button>
             </label>
             <div id="help-code" class="help-panel">本人確認用のコードです。案内通知のURLから開いた場合は自動入力されます。</div>
-            <input type="text" id="verifyCode" name="code" placeholder="例: a8f39c12" autocomplete="off" />
+            <input type="text" id="verifyCode" name="code" placeholder="例: A1B2C3" autocomplete="off" />
           </div>
         </div>
         <div class="field">
@@ -392,7 +394,7 @@
 
       <div class="card">
         <h2>2. 登録情報と公開設定（Y: 相互公開 / N: 幹事のみ）</h2>
-        <p class="hint">変更がない項目はそのままで構いません。<strong>Y（相互公開）</strong>を選んだ項目は、同じ項目を Y にしている同級生同士でのみ名簿に表示されます。<strong>N（幹事のみ）</strong>を選んだ項目は、名簿には「（非公開）」と表示され、幹事団の連絡のみに留めます。</p>
+        <p class="hint">変更がない項目もご入力ください。<strong>Y（相互公開）</strong>を選んだ項目は、同じ項目を Y にしている同級生同士でのみ名簿に表示されます。<strong>N（幹事のみ）</strong>を選んだ項目は、名簿には「（非公開）」と表示され、幹事団の連絡のみに留めます。</p>
 
         <div class="item-row">
           <div class="item-top">
@@ -405,8 +407,8 @@
               <label><input type="radio" name="club_pub" value="N" checked /> N: 幹事のみ</label>
             </div>
           </div>
-          <div id="help-club" class="help-panel">在学中に所属していた部活・委員会などをご記入ください。複数ある場合は「・」やカンマ区切りで入力できます。</div>
-          <input type="text" id="club" name="club" placeholder="例: 陸上部 / 吹奏楽部・生徒会" />
+          <div id="help-club" class="help-panel">在学中に所属していた部活をご記入ください。</div>
+          <input type="text" id="club" name="club" placeholder="例: 陸上部 / テニス部" />
         </div>
 
         <div class="item-row">
@@ -448,7 +450,7 @@
         <div class="item-row">
           <div class="item-top">
             <span class="item-title-wrap">
-              <span class="item-title">携帯電話番号</span>
+              <span class="item-title">携帯電話</span>
               <button type="button" class="help-btn" data-help="help-mobile" aria-expanded="false" aria-controls="help-mobile" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
@@ -463,7 +465,7 @@
         <div class="item-row">
           <div class="item-top">
             <span class="item-title-wrap">
-              <span class="item-title">固定電話番号</span>
+              <span class="item-title">固定電話</span>
               <button type="button" class="help-btn" data-help="help-landline" aria-expanded="false" aria-controls="help-landline" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
@@ -493,7 +495,7 @@
         <div class="item-row">
           <div class="item-top">
             <span class="item-title-wrap">
-              <span class="item-title">LINE ID / 表示名メモ</span>
+              <span class="item-title">LINE ID</span>
               <button type="button" class="help-btn" data-help="help-line" aria-expanded="false" aria-controls="help-line" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
@@ -501,8 +503,8 @@
               <label><input type="radio" name="pub_line" value="N" checked /> N: 幹事のみ</label>
             </div>
           </div>
-          <div id="help-line" class="help-panel">LINEのIDや表示名など、連絡先特定のためのメモをご記入ください。</div>
-          <input type="text" id="lineId" name="line_id" placeholder="例: LINE ID や表示名" />
+          <div id="help-line" class="help-panel">LINE IDをご記入ください。</div>
+          <input type="text" id="lineId" name="line_id" placeholder="例: LINE ID" />
         </div>
 
         <div class="item-row">
@@ -571,7 +573,7 @@
             <button type="button" class="help-btn" data-help="help-recent" aria-expanded="false" aria-controls="help-recent" title="ヘルプ">?</button>
           </label>
           <div id="help-recent" class="help-panel">入力がある場合は、公開設定に関わらず名簿カードに掲載されます。ブログやその他SNS等のURLを含めたい場合は、<code>[表示名](https://...)</code> の形式でも書けます。</div>
-          <textarea id="recentUpdate" name="recent_update" placeholder="例: 今は〇〇に住んでいます。同窓会楽しみにしてます！"></textarea>
+          <textarea id="recentUpdate" name="recent_update" placeholder="例: 今は〇〇に住んでいます。〇〇部の仲間に会いたい！"></textarea>
         </div>
 
         <div class="field">
@@ -593,19 +595,22 @@
           </label>
         </div>
 
-        <p class="hint">下のボタンを押すと入力内容が整形されます。「LINEに貼り付け用テキストをコピー」または「メールアプリで送信（<code>7chu89.kanji@gmail.com</code>）」をご利用ください。</p>
+        <p class="hint">
+          まずは「メールアプリで送信（<code>7chu89.kanji@gmail.com</code>）」をご利用ください。
+          メールアプリが使えない場合の例外として、控え用のLINEコピーも用意しています。
+        </p>
 
         <div class="btn-row">
-          <button type="button" id="btnGenerate" class="btn-primary">送信テキストを作成</button>
-          <button type="button" id="btnCopyLine" class="btn-secondary">LINEに貼り付け用テキストをコピー</button>
-          <a id="btnMailto" class="btn-secondary btn-link" href="mailto:7chu89.kanji@gmail.com">メールアプリで送信</a>
+          <a id="btnMailto" class="btn-primary btn-link" href="mailto:7chu89.kanji@gmail.com">メールアプリで送信</a>
+          <button type="button" id="btnGenerate" class="btn-secondary">送信テキストを作成</button>
+          <button type="button" id="btnCopyLine" class="btn-secondary">（例外・控え）LINE用にコピー</button>
           <button type="button" id="btnReset" class="btn-secondary">入力クリア</button>
         </div>
 
         <div id="statusMsg" class="status-msg" role="status" aria-live="polite"></div>
 
         <label class="field-label" for="outputText" style="margin-top: 14px;">出力テキスト（プレビュー・手動コピー可）</label>
-        <textarea id="outputText" class="output-box" readonly placeholder="「送信テキストを作成」を押すとここに送信内容が表示されます。"></textarea>
+        <textarea id="outputText" class="output-box" readonly placeholder="「送信テキストを作成」を押すか、送信操作を行うとここに内容が表示されます。"></textarea>
       </div>
     </form>
 
@@ -622,6 +627,7 @@
       const CONTACT_EMAIL = "7chu89.kanji@gmail.com";
 
       const el = {
+        form: document.getElementById("updateForm"),
         memberId: document.getElementById("memberId"),
         verifyCode: document.getElementById("verifyCode"),
         respondentName: document.getElementById("respondentName"),
@@ -663,7 +669,9 @@
         "pub_x"
       ];
 
-      // ? ヘルプボタンの開閉
+      let hasUserEdited = false;
+      let hasPreparedSend = false;
+
       document.querySelectorAll(".help-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           const targetId = btn.getAttribute("data-help");
@@ -764,7 +772,7 @@
         el.outputText.value = text;
         updateMailtoLink(text);
         if (notify) {
-          showStatus("送信テキストを作成しました。LINEコピーまたはメール送信をご利用ください。", "ok");
+          showStatus("送信テキストを作成しました。原則として「メールアプリで送信」からご送付ください。", "ok");
         }
         return text;
       }
@@ -785,6 +793,13 @@
       if (paramId) el.memberId.value = paramId.trim();
       if (paramCode) el.verifyCode.value = paramCode.trim();
 
+      el.form.addEventListener("input", function () {
+        hasUserEdited = true;
+      });
+      el.form.addEventListener("change", function () {
+        hasUserEdited = true;
+      });
+
       el.btnGenerate.addEventListener("click", function () {
         if (!ensureConsent()) return;
         generateOutput(true);
@@ -793,10 +808,11 @@
       el.btnCopyLine.addEventListener("click", async function () {
         if (!ensureConsent()) return;
         const text = generateOutput(false);
+        hasPreparedSend = true;
         try {
           const ok = await copyTextToClipboard(text);
           if (ok) {
-            showStatus("LINEに貼り付け用テキストをコピーしました。LINEのトーク画面で貼り付けて送信してください。", "ok");
+            showStatus("LINE用の控えテキストをコピーしました。メールが使えない場合の例外として案内元へ個別送信してください。", "ok");
           } else {
             showStatus("自動コピーに失敗しました。下のテキスト欄を選択して手動でコピーしてください。", "warn");
           }
@@ -811,21 +827,31 @@
           return;
         }
         generateOutput(false);
+        hasPreparedSend = true;
         if (el.btnMailto.getAttribute("href").length > 1800) {
           showStatus("本文が長いため、一部メールアプリで切り捨てられる場合があります。必要に応じてテキストをコピーして貼り付けてください。", "warn");
         } else {
-          showStatus("メールアプリを起動しました（宛先: " + CONTACT_EMAIL + "）。", "ok");
+          showStatus("メールアプリを起動しました（宛先: " + CONTACT_EMAIL + "）。72時間以内に返信がない場合は再送をご検討ください。", "ok");
         }
       });
 
       el.btnReset.addEventListener("click", function () {
-        document.getElementById("updateForm").reset();
+        el.form.reset();
         if (paramId) el.memberId.value = paramId.trim();
         if (paramCode) el.verifyCode.value = paramCode.trim();
         PUB_NAMES.forEach(function (name) { setPub(name, "N"); });
         el.outputText.value = "";
+        hasUserEdited = false;
+        hasPreparedSend = false;
         updateMailtoLink(buildFormattedText());
         showStatus("入力内容をリセットしました。", "ok");
+      });
+
+      window.addEventListener("beforeunload", function (e) {
+        if (hasUserEdited && !hasPreparedSend) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
       });
 
       updateMailtoLink(buildFormattedText());
