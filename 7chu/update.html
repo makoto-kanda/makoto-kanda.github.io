@@ -356,12 +356,12 @@
         <a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（policy.txt）</a>
       </div>
       <h1>八王子市立第七中学校 1989年卒業生同窓会<br />登録情報更新フォーム</h1>
-      <p class="subtitle">連絡先・公開設定（Y: 相互公開 / N: 幹事のみ）の更新用ページです。</p>
+      <p class="subtitle">連絡先・公開設定（全体公開 / 相互公開 / 幹事のみ）の更新用ページです。</p>
       <div class="notice">
         入力内容はブラウザ内で送信テキストに整形するのみで、<strong>Webサーバーやデータベースに保存されることはありません</strong>。
         ご入力後は原則として「メールアプリで送信」から <code>7chu89.kanji@gmail.com</code> へお送りください（メールアプリが使えない場合のみ、控えコピーを使って案内元へ個別LINE等でご連絡ください）。
         72時間以内に受領確認の返信がない場合は、届いていない可能性があるため再度お送りください。<br />
-        新しい会員向け名簿（透かし入りPDF）は、本フォームで更新または公開可否の意思表示を完了した会員にのみ配布します。ご利用前に <a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（Ver. 1.0）</a> をご確認ください。
+        新しい会員向け名簿（透かし入りPDF）は、本フォームで更新または公開可否の意思表示を完了した会員にのみ配布します。ご利用前に <a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（Ver. 1.1）</a> をご確認ください。
       </div>
     </div>
 
@@ -393,8 +393,10 @@
       </div>
 
       <div class="card">
-        <h2>2. 登録情報と公開設定（Y: 相互公開 / N: 幹事のみ）</h2>
-        <p class="hint">変更がない項目もご入力ください。<strong>Y（相互公開）</strong>を選んだ項目は、同じ項目を Y にしている同級生同士でのみ名簿に表示されます。<strong>N（幹事のみ）</strong>を選んだ項目は、名簿には「（非公開）」と表示され、幹事団の連絡のみに留めます。</p>
+        <h2>2. 登録情報と公開設定（全体公開 / 相互公開 / 幹事のみ）</h2>
+        <p class="hint">
+          変更がない項目もご入力ください。<strong>全体公開</strong>は全会員に表示、<strong>相互公開</strong>は同じ項目を相互公開または全体公開にしている同級生同士でのみ表示、<strong>幹事のみ</strong>は名簿非掲載（幹事団管理）です。
+        </p>
 
         <div class="item-row">
           <div class="item-top">
@@ -403,8 +405,9 @@
               <button type="button" class="help-btn" data-help="help-club" aria-expanded="false" aria-controls="help-club" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
-              <label><input type="radio" name="club_pub" value="Y" /> Y: 相互公開</label>
-              <label><input type="radio" name="club_pub" value="N" checked /> N: 幹事のみ</label>
+              <label><input type="radio" name="club_pub" value="ALL" /> 全体公開</label>
+              <label><input type="radio" name="club_pub" value="MUTUAL" /> 相互公開</label>
+              <label><input type="radio" name="club_pub" value="PRIVATE" checked /> 幹事のみ</label>
             </div>
           </div>
           <div id="help-club" class="help-panel">在学中に所属していた部活をご記入ください。</div>
@@ -418,13 +421,14 @@
               <button type="button" class="help-btn" data-help="help-lastname" aria-expanded="false" aria-controls="help-lastname" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
-              <label><input type="radio" name="pub_last_name" value="Y" /> Y: 相互公開</label>
-              <label><input type="radio" name="pub_last_name" value="N" checked /> N: 幹事のみ</label>
+              <label><input type="radio" name="pub_last_name" value="ALL" /> 全体公開</label>
+              <label><input type="radio" name="pub_last_name" value="MUTUAL" /> 相互公開</label>
+              <label><input type="radio" name="pub_last_name" value="PRIVATE" checked /> 幹事のみ</label>
             </div>
           </div>
-          <div id="help-lastname" class="help-panel">卒業時から姓が変わっている場合などにご記入ください。プライバシー上の事情がある場合は N（幹事のみ）を選択できます。</div>
+          <div id="help-lastname" class="help-panel">卒業時から姓が変わっている場合などにご記入ください。プライバシー上の事情がある場合は「幹事のみ」を選択できます。</div>
           <div class="grid-2">
-            <input type="text" id="lastName" name="last_name" placeholder="現在の姓" />
+            <input type="text" id="lastName" name="last_name" placeholder="現在の姓・氏名" />
             <input type="text" id="lastNameKana" name="last_name_kana" placeholder="フリガナ" />
           </div>
         </div>
@@ -436,8 +440,9 @@
               <button type="button" class="help-btn" data-help="help-address" aria-expanded="false" aria-controls="help-address" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
-              <label><input type="radio" name="pub_address" value="Y" /> Y: 相互公開</label>
-              <label><input type="radio" name="pub_address" value="N" checked /> N: 幹事のみ</label>
+              <label><input type="radio" name="pub_address" value="ALL" /> 全体公開</label>
+              <label><input type="radio" name="pub_address" value="MUTUAL" /> 相互公開</label>
+              <label><input type="radio" name="pub_address" value="PRIVATE" checked /> 幹事のみ</label>
             </div>
           </div>
           <div id="help-address" class="help-panel">郵便番号と住所をご記入ください。海外在住の場合は国名・州・都市名などの形式でも構いません。</div>
@@ -454,8 +459,9 @@
               <button type="button" class="help-btn" data-help="help-mobile" aria-expanded="false" aria-controls="help-mobile" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
-              <label><input type="radio" name="pub_mobile" value="Y" /> Y: 相互公開</label>
-              <label><input type="radio" name="pub_mobile" value="N" checked /> N: 幹事のみ</label>
+              <label><input type="radio" name="pub_mobile" value="ALL" /> 全体公開</label>
+              <label><input type="radio" name="pub_mobile" value="MUTUAL" /> 相互公開</label>
+              <label><input type="radio" name="pub_mobile" value="PRIVATE" checked /> 幹事のみ</label>
             </div>
           </div>
           <div id="help-mobile" class="help-panel">普段連絡のつく携帯電話番号です。ハイフンあり・なしどちらでも構いません。</div>
@@ -469,8 +475,9 @@
               <button type="button" class="help-btn" data-help="help-landline" aria-expanded="false" aria-controls="help-landline" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
-              <label><input type="radio" name="pub_landline" value="Y" /> Y: 相互公開</label>
-              <label><input type="radio" name="pub_landline" value="N" checked /> N: 幹事のみ</label>
+              <label><input type="radio" name="pub_landline" value="ALL" /> 全体公開</label>
+              <label><input type="radio" name="pub_landline" value="MUTUAL" /> 相互公開</label>
+              <label><input type="radio" name="pub_landline" value="PRIVATE" checked /> 幹事のみ</label>
             </div>
           </div>
           <div id="help-landline" class="help-panel">自宅の固定電話がある場合にご記入ください。ない場合は空欄で構いません。</div>
@@ -484,8 +491,9 @@
               <button type="button" class="help-btn" data-help="help-email" aria-expanded="false" aria-controls="help-email" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
-              <label><input type="radio" name="pub_email" value="Y" /> Y: 相互公開</label>
-              <label><input type="radio" name="pub_email" value="N" checked /> N: 幹事のみ</label>
+              <label><input type="radio" name="pub_email" value="ALL" /> 全体公開</label>
+              <label><input type="radio" name="pub_email" value="MUTUAL" /> 相互公開</label>
+              <label><input type="radio" name="pub_email" value="PRIVATE" checked /> 幹事のみ</label>
             </div>
           </div>
           <div id="help-email" class="help-panel">今後の同窓会案内を受け取れるメールアドレスです。</div>
@@ -499,8 +507,9 @@
               <button type="button" class="help-btn" data-help="help-line" aria-expanded="false" aria-controls="help-line" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
-              <label><input type="radio" name="pub_line" value="Y" /> Y: 相互公開</label>
-              <label><input type="radio" name="pub_line" value="N" checked /> N: 幹事のみ</label>
+              <label><input type="radio" name="pub_line" value="ALL" /> 全体公開</label>
+              <label><input type="radio" name="pub_line" value="MUTUAL" /> 相互公開</label>
+              <label><input type="radio" name="pub_line" value="PRIVATE" checked /> 幹事のみ</label>
             </div>
           </div>
           <div id="help-line" class="help-panel">LINE IDをご記入ください。</div>
@@ -514,11 +523,12 @@
               <button type="button" class="help-btn" data-help="help-fb" aria-expanded="false" aria-controls="help-fb" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
-              <label><input type="radio" name="pub_fb" value="Y" /> Y: 相互公開</label>
-              <label><input type="radio" name="pub_fb" value="N" checked /> N: 幹事のみ</label>
+              <label><input type="radio" name="pub_fb" value="ALL" /> 全体公開</label>
+              <label><input type="radio" name="pub_fb" value="MUTUAL" /> 相互公開</label>
+              <label><input type="radio" name="pub_fb" value="PRIVATE" checked /> 幹事のみ</label>
             </div>
           </div>
-          <div id="help-fb" class="help-panel">FacebookはカスタムURLのない方もいるため、プロフィールページのURLをそのまま貼り付けてください。PDF名簿上は「Facebook」のリンクになります。</div>
+          <div id="help-fb" class="help-panel">FacebookはカスタムURLのない方もいるため、プロフィールページのURLをそのまま貼り付けてください。PDF名簿上は「Link」のリンクになります。</div>
           <input type="text" id="fbUrl" name="fb_url" placeholder="例: https://www.facebook.com/..." />
         </div>
 
@@ -529,8 +539,9 @@
               <button type="button" class="help-btn" data-help="help-ig" aria-expanded="false" aria-controls="help-ig" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
-              <label><input type="radio" name="pub_ig" value="Y" /> Y: 相互公開</label>
-              <label><input type="radio" name="pub_ig" value="N" checked /> N: 幹事のみ</label>
+              <label><input type="radio" name="pub_ig" value="ALL" /> 全体公開</label>
+              <label><input type="radio" name="pub_ig" value="MUTUAL" /> 相互公開</label>
+              <label><input type="radio" name="pub_ig" value="PRIVATE" checked /> 幹事のみ</label>
             </div>
           </div>
           <div id="help-ig" class="help-panel">ユーザーネーム（ID）を基本 <strong>@なし</strong> で入力してください（@付きでも問題ありません）。PDF名簿上は @ID のリンクになります。</div>
@@ -544,8 +555,9 @@
               <button type="button" class="help-btn" data-help="help-threads" aria-expanded="false" aria-controls="help-threads" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
-              <label><input type="radio" name="pub_threads" value="Y" /> Y: 相互公開</label>
-              <label><input type="radio" name="pub_threads" value="N" checked /> N: 幹事のみ</label>
+              <label><input type="radio" name="pub_threads" value="ALL" /> 全体公開</label>
+              <label><input type="radio" name="pub_threads" value="MUTUAL" /> 相互公開</label>
+              <label><input type="radio" name="pub_threads" value="PRIVATE" checked /> 幹事のみ</label>
             </div>
           </div>
           <div id="help-threads" class="help-panel">ユーザーネーム（ID）を基本 <strong>@なし</strong> で入力してください。PDF名簿上は @ID のリンクになります。</div>
@@ -559,8 +571,9 @@
               <button type="button" class="help-btn" data-help="help-x" aria-expanded="false" aria-controls="help-x" title="ヘルプ">?</button>
             </span>
             <div class="pub-group">
-              <label><input type="radio" name="pub_x" value="Y" /> Y: 相互公開</label>
-              <label><input type="radio" name="pub_x" value="N" checked /> N: 幹事のみ</label>
+              <label><input type="radio" name="pub_x" value="ALL" /> 全体公開</label>
+              <label><input type="radio" name="pub_x" value="MUTUAL" /> 相互公開</label>
+              <label><input type="radio" name="pub_x" value="PRIVATE" checked /> 幹事のみ</label>
             </div>
           </div>
           <div id="help-x" class="help-panel">ユーザーネーム（ID）を基本 <strong>@なし</strong> で入力してください。PDF名簿上は @ID のリンクになります。</div>
@@ -591,7 +604,7 @@
         <div class="consent-box">
           <label>
             <input type="checkbox" id="policyConsent" />
-            <span><a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（Ver. 1.0）</a>を確認し、名簿の第三者（家族・友人・勤務先等の非会員を含む）への開示・転載禁止および相互公開ルールに同意します。</span>
+            <span><a href="./policy.txt" target="_blank" rel="noopener noreferrer">名簿運用ポリシー（Ver. 1.1）</a>を確認し、名簿の第三者（家族・友人・勤務先等の非会員を含む）への開示・転載禁止および公開ルールに同意します。</span>
           </label>
         </div>
 
@@ -617,7 +630,7 @@
     <footer>
       八王子市立第七中学校 1989年卒業生同窓会 幹事団｜
       <a href="./">ご案内</a>｜
-      <a href="./policy.txt">名簿運用ポリシー（Ver. 1.0）</a>｜
+      <a href="./policy.txt">名簿運用ポリシー（Ver. 1.1）</a>｜
       窓口: 7chu89.kanji@gmail.com
     </footer>
   </div>
@@ -625,6 +638,7 @@
   <script>
     (function () {
       const CONTACT_EMAIL = "7chu89.kanji@gmail.com";
+      const VALID_PUB_VALUES = new Set(["ALL", "MUTUAL", "PRIVATE"]);
 
       const el = {
         form: document.getElementById("updateForm"),
@@ -689,12 +703,13 @@
 
       function getPub(name) {
         const checked = document.querySelector('input[name="' + name + '"]:checked');
-        return checked ? checked.value : "N";
+        const val = checked ? checked.value : "PRIVATE";
+        return VALID_PUB_VALUES.has(val) ? val : "PRIVATE";
       }
 
       function setPub(name, val) {
-        if (val !== "Y" && val !== "N") return;
-        const target = document.querySelector('input[name="' + name + '"][value="' + val + '"]');
+        const normalized = VALID_PUB_VALUES.has(val) ? val : "PRIVATE";
+        const target = document.querySelector('input[name="' + name + '"][value="' + normalized + '"]');
         if (target) target.checked = true;
       }
 
@@ -708,7 +723,7 @@
 
       function ensureConsent() {
         if (!el.policyConsent.checked) {
-          showStatus("「名簿運用ポリシー（Ver. 1.0）」への同意にチェックを入れてください。", "warn");
+          showStatus("「名簿運用ポリシー（Ver. 1.1）」への同意にチェックを入れてください。", "warn");
           el.policyConsent.focus();
           return false;
         }
@@ -728,7 +743,7 @@
 
         const lines = [
           "【七中1989年卒同窓会】登録情報更新回答",
-          "ポリシー同意: 同意済（Ver. 1.0）",
+          "ポリシー同意: 同意済（Ver. 1.1）",
           "ID: " + id
         ];
         if (code) {
@@ -839,7 +854,7 @@
         el.form.reset();
         if (paramId) el.memberId.value = paramId.trim();
         if (paramCode) el.verifyCode.value = paramCode.trim();
-        PUB_NAMES.forEach(function (name) { setPub(name, "N"); });
+        PUB_NAMES.forEach(function (name) { setPub(name, "PRIVATE"); });
         el.outputText.value = "";
         hasUserEdited = false;
         hasPreparedSend = false;
