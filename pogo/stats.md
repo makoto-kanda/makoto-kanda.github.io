@@ -1,15 +1,15 @@
 # Gold Gym Statistics
 
-*As of 2026-12-22 08:43 PST · 2026-12-22 16:43 UTC*
+*As of 2026-12-24 02:35 PST · 2026-12-24 10:35 UTC*
 
 ## Overview
 
 | Metric | Count |
 |:--|--:|
-| Total Gold Gyms | **2,488** |
-| With valid coordinates | 2,488 |
+| Total Gold Gyms | **2,489** |
+| With valid coordinates | 2,489 |
 | Without coordinates | 0 |
-| With elevation | 2,488 |
+| With elevation | 2,489 |
 | Without elevation | 0 |
 
 ## Gold Gyms by Location
@@ -40,7 +40,7 @@
 | East Palo Alto, California, United States | 32 |
 | Colma, California, United States | 28 |
 | Los Altos Hills, California, United States | 26 |
-| Newark, California, United States | 25 |
+| Newark, California, United States | 26 |
 | Hachioji, Tokyo, Japan | 24 |
 | Millbrae, California, United States | 24 |
 | Atherton, California, United States | 17 |
@@ -74,9 +74,9 @@
 
 ## Centroid
 
-- **Arithmetic centroid:** 37.441714, -119.732629
+- **Arithmetic centroid:** 37.441746, -119.733544
 - **Closest Gym:** River Oaks Park East Entrance (San Jose, California, United States)
-- **Distance from centroid:** 194.033 km
+- **Distance from centroid:** 193.952 km
 
 ## Farthest Pair
 
@@ -100,7 +100,7 @@
 
 | Elevation range | Gyms | Share |
 |:--|--:|--:|
-| Below 20 m | 1,405 | 56.5% |
+| Below 20 m | 1,406 | 56.5% |
 | 20 to below 50 m | 522 | 21.0% |
 | 50 to below 100 m | 258 | 10.4% |
 | 100 to below 200 m | 236 | 9.5% |
@@ -111,6 +111,6 @@
 
 | Layer / Metric | Result |
 |:--|--:|
-| Individual Gym pins | 2,488 |
+| Individual Gym pins | 2,489 |
 | Populated S2 Level 14 cells | 1,562 |
-| Gyms represented in heatmap | 2,488 |
+| Gyms represented in heatmap | 2,489 |
