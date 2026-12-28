@@ -1,15 +1,15 @@
 # Gold Gym Statistics
 
-*As of 2026-12-24 18:16 PST · 2026-12-25 02:16 UTC*
+*As of 2026-12-27 20:03 PST · 2026-12-28 04:03 UTC*
 
 ## Overview
 
 | Metric | Count |
 |:--|--:|
-| Total Gold Gyms | **2,489** |
-| With valid coordinates | 2,489 |
+| Total Gold Gyms | **2,490** |
+| With valid coordinates | 2,490 |
 | Without coordinates | 0 |
-| With elevation | 2,489 |
+| With elevation | 2,490 |
 | Without elevation | 0 |
 
 ## Gold Gyms by Location
@@ -46,7 +46,7 @@
 | Atherton, California, United States | 17 |
 | Brisbane, California, United States | 14 |
 | Moss Beach, California, United States | 12 |
-| Fremont, California, United States | 10 |
+| Fremont, California, United States | 11 |
 | El Granada, California, United States | 7 |
 | Hillsborough, California, United States | 5 |
 | Honolulu, Hawaii, United States | 5 |
@@ -74,9 +74,9 @@
 
 ## Centroid
 
-- **Arithmetic centroid:** 37.441746, -119.733544
+- **Arithmetic centroid:** 37.441790, -119.734478
 - **Closest Gym:** River Oaks Park East Entrance (San Jose, California, United States)
-- **Distance from centroid:** 193.952 km
+- **Distance from centroid:** 193.870 km
 
 ## Farthest Pair
 
@@ -93,14 +93,14 @@
 |:--|--:|
 | Minimum | 0.0 m |
 | Maximum | 694.4 m |
-| Mean | 40.8 m |
+| Mean | 40.7 m |
 | Median | 15.3 m |
 
 ### Elevation Distribution
 
 | Elevation range | Gyms | Share |
 |:--|--:|--:|
-| Below 20 m | 1,406 | 56.5% |
+| Below 20 m | 1,407 | 56.5% |
 | 20 to below 50 m | 522 | 21.0% |
 | 50 to below 100 m | 258 | 10.4% |
 | 100 to below 200 m | 236 | 9.5% |
@@ -111,6 +111,6 @@
 
 | Layer / Metric | Result |
 |:--|--:|
-| Individual Gym pins | 2,489 |
-| Populated S2 Level 14 cells | 1,562 |
-| Gyms represented in heatmap | 2,489 |
+| Individual Gym pins | 2,490 |
+| Populated S2 Level 14 cells | 1,563 |
+| Gyms represented in heatmap | 2,490 |
