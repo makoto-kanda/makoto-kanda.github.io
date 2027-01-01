@@ -1,12 +1,12 @@
 ﻿GOLD GYM STATISTICS
-As of 2026-12-30 11:56 PST
-UTC: 2026-12-30 19:56 UTC
+As of 2027-01-01 06:12 PST
+UTC: 2027-01-01 14:12 UTC
 
 OVERVIEW
-Total Gold Gyms: 2,492
-With valid coordinates: 2,492
+Total Gold Gyms: 2,494
+With valid coordinates: 2,494
 Without coordinates: 0
-With elevation: 2,492
+With elevation: 2,494
 Without elevation: 0
 
 GOLD GYMS BY LOCATION
@@ -16,7 +16,7 @@ Sunnyvale, California, United States: 218
 Mountain View, California, United States: 202
 San Mateo, California, United States: 169
 Santa Clara, California, United States: 145
-Menlo Park, California, United States: 139
+Menlo Park, California, United States: 140
 Belmont, California, United States: 93
 San Carlos, California, United States: 93
 South San Francisco, California, United States: 88
@@ -33,7 +33,7 @@ Woodside, California, United States: 42
 Portola Valley, California, United States: 40
 East Palo Alto, California, United States: 32
 Colma, California, United States: 28
-Newark, California, United States: 27
+Newark, California, United States: 28
 Los Altos Hills, California, United States: 26
 Hachioji, Tokyo, Japan: 24
 Millbrae, California, United States: 24
@@ -64,9 +64,9 @@ East: 地蔵 — Hachioji, Tokyo, Japan (35.652986, 139.314371)
 West: Storyteller Statue — Honolulu, Hawaii, United States (21.282206, -157.830788)
 
 CENTROID
-Arithmetic mean: 37.441836, -119.736393
+Arithmetic mean: 37.441885, -119.738295
 Closest Gym: River Oaks Park East Entrance — San Jose, California, United States
-Distance: 193.701 km
+Distance: 193.533 km
 
 FARTHEST PAIR
 Distance: 10370.059 km
@@ -79,14 +79,14 @@ Maximum: 694.4 m
 Mean: 40.7 m
 Median: 15.3 m
 Distribution bands:
-Below 20 m: 1,409 Gym(s) (56.5%)
+Below 20 m: 1,411 Gym(s) (56.6%)
 20 to below 50 m: 522 Gym(s) (20.9%)
-50 to below 100 m: 258 Gym(s) (10.4%)
+50 to below 100 m: 258 Gym(s) (10.3%)
 100 to below 200 m: 236 Gym(s) (9.5%)
 200 to below 500 m: 53 Gym(s) (2.1%)
 500 m and above: 14 Gym(s) (0.6%)
 
 KML EXPORT
-Individual Gym pins: 2,492
+Individual Gym pins: 2,494
 Populated S2 Level 14 cells: 1,564
-Gyms represented in heatmap: 2,492
+Gyms represented in heatmap: 2,494
